@@ -1,5 +1,7 @@
 # Pension API Gateway
 
+[Back to the main project README](../README.md)
+
 Combined Eureka registry and Spring Cloud Gateway Server MVC entry point for
 the four Pension Management backend services. The gateway keeps public request
 paths unchanged and forwards the `Authorization: Bearer ...` header to the
@@ -40,7 +42,5 @@ For example, authenticate with
 bearer token. The gateway health endpoint is
 `GET http://localhost:8155/actuator/health`.
 
-The Angular development environment is configured to use this gateway. In a
-production build, `apiBaseUrl` is empty so API paths use the same origin as the
-frontend; set it to the deployed gateway URL if the frontend and gateway use
-different origins.
+All frontend calls should use the gateway origin. Configure the frontend
+gateway URL separately if it is deployed on a different origin.
