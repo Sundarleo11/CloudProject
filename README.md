@@ -13,6 +13,11 @@ Project Overview: This project covers pensioner detail provision, calculate prov
 - [Pension Disbursement Microservice](PensionDisbursement-Microservice/README.md)
 - [Angular Frontend](Angular/README.md)
 
+The four backend services with file-based logging write to the repository-level
+`logs/` directory, with a separate subdirectory per service (for example,
+`logs/Authorization-Microservice/`). These service log files are excluded from
+Git.
+
 
 | S.NO | Microservice / Application | Eureka name | Port |
 |------|----------------------------|-------------|------|
