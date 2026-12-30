@@ -13,6 +13,13 @@ Project Overview: This project covers pensioner detail provision, calculate prov
 | D    | Process Pension Microservice      | 5000     |
 | E    | Angular-Front End                 | 4200     |
 
+## API Gateway
+
+The Java API Gateway project is in [API-Gateway-Microservice](API-Gateway-Microservice/README.md).
+Start it after the backend services with `mvn spring-boot:run` from that
+directory, then send requests through `http://localhost:8080`. It routes
+`/auth/**`, `/disbursement/**`, `/pensioner/**`, and `/process/**` to the
+corresponding backend services while preserving the original paths.
 
 
 
