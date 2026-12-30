@@ -12,12 +12,13 @@ Project Overview: This project covers pensioner detail provision, calculate prov
 | C    | Pensioner detail Microservice     | 6001     |
 | D    | Process Pension Microservice      | 5000     |
 | E    | Angular-Front End                 | 4200     |
+| F    | API Gateway                       | 8155     |
 
 ## API Gateway
 
 The Java API Gateway project is in [API-Gateway-Microservice](API-Gateway-Microservice/README.md).
 Start it after the backend services with `mvn spring-boot:run` from that
-directory, then send requests through `http://localhost:8080`. It routes
+directory, then send requests through `http://localhost:8155`. It routes
 `/auth/**`, `/disbursement/**`, `/pensioner/**`, and `/process/**` to the
 corresponding backend services while preserving the original paths.
 
@@ -31,7 +32,7 @@ Main Functionality---> To Generate the token and Validate the token.
 
 Step-1:Open Postman and follow the steps below:
 
-Step-2:Go to Url section and paste `http://localhost:8000/auth/api/authenticate`
+Step-2:Go to Url section and paste `http://localhost:8155/auth/api/authenticate`
 Method:POST
 
 Step-3: Body Section: `{ "userName":"sundar", "password":"sundar" }`
@@ -40,7 +41,7 @@ Step-4: Click Send button,then a token will be generated.Copy the token.
 
 Step-5:Open New tab in postman.
 
-Step-6:Paste the Url  `http://localhost:8000/auth/api/authorize` Method:POST
+Step-6:Paste the Url  `http://localhost:8155/auth/api/authorize` Method:POST
 
 Step-7: Go to Authorization Section: Select token type as Bearer ,next paste the token there.
 
@@ -61,7 +62,7 @@ If the data is correct, then success code is returned, else appropriate error co
 
 Step-1:Open Postman and follow the steps below:
 
-Step-2:Go to Url section and paste  `http://localhost:7000/disbursement/api/disbursePension` Method:POST
+Step-2:Go to Url section and paste  `http://localhost:8155/disbursement/api/disbursePension` Method:POST
 
 Step-3: Body Section: `{ "aadharNumber":420559429029, "pensionAmount":24400.0, "bankCharge":550 }`
 
@@ -87,7 +88,7 @@ a)To find all the pensioner details.
 
 Step-1:Open Postman and follow the steps below:
 
-Step-2:Go to Url section and paste `http://localhost:6001/pensioner/api/getAllPensioner` Method:GET
+Step-2:Go to Url section and paste `http://localhost:8155/pensioner/api/getAllPensioner` Method:GET
 
 Step-3:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
 
@@ -99,7 +100,7 @@ b)To find details of a particular pensioner by Aadhar card number.
 
 Step-1:Open Postman and follow the steps below
 
-Step-2:Go to Url section and paste `http://localhost:6001/pensioner/api/PensionerDetailByAadhaar/420559429029 {Here 420559429029 is the aadhar number}`
+Step-2:Go to Url section and paste `http://localhost:8155/pensioner/api/PensionerDetailByAadhaar/420559429029 {Here 420559429029 is the aadhar number}`
 Method:GET
 
 Step-3:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
@@ -121,7 +122,7 @@ a)To Calculate Pension.
 
 Step-1:Open Postman and follow the steps below
 
-Step-2:Go to Url section and paste `http://localhost:5000/process/api/PensionDetail`
+Step-2:Go to Url section and paste `http://localhost:8155/process/api/PensionDetail`
 Method:POST
 
 Step-3:Go to Body Section and add the below Json object.
@@ -139,7 +140,7 @@ b)For the Status Code Response.
 
 Step-1:Open Postman and follow the steps below
 
-Step-2:Go to Url section and paste `http://localhost:5000/process/api/ProcessPension`
+Step-2:Go to Url section and paste `http://localhost:8155/process/api/ProcessPension`
 Method:POST
 
 Step-3: Go to Body Section and add the below Json object.
@@ -160,24 +161,24 @@ iii)If token is invalid then an exception will be thrown.<br>
 
 ## 1.Authorization Microservice
 
-`http://localhost:8000/auth/v2/api-docs`
+`http://localhost:8155/auth/v2/api-docs`
 
-`http://localhost:8000/auth/swagger-ui.html`
+`http://localhost:8155/auth/swagger-ui.html`
 
 # 2.Pension disbursement Microservice
-`http://localhost:7000/disbursement/v2/api-docs`
+`http://localhost:8155/disbursement/v2/api-docs`
 
-`http://localhost:7000/disbursement/swagger-ui.html`
+`http://localhost:8155/disbursement/swagger-ui.html`
 
 # 3.Pensioner detail Microservice
-`http://localhost:6001/pensioner/v2/api-docs`
+`http://localhost:8155/pensioner/v2/api-docs`
 
-`http://localhost:6001/pensioner/swagger-ui.html`
+`http://localhost:8155/pensioner/swagger-ui.html`
 
 # 4.Process Pension Microservice
-`http://localhost:5000/process/v2/api-docs`
+`http://localhost:8155/process/v2/api-docs`
 
-`http://localhost:5000/process/swagger-ui.html`<br>
+`http://localhost:8155/process/swagger-ui.html`<br>
 
 
 
