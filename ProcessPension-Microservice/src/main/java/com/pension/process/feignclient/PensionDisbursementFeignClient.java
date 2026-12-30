@@ -12,7 +12,7 @@ import com.pension.process.model.ProcessPensionInput;
 import com.pension.process.model.ProcessPensionResponse;
 
 
-@FeignClient(name = "PensionDisbursement-Microservices",url = "http://localhost:7000/disbursement/api")
+@FeignClient(name = "PENSION-DISBURSEMENT-SERVICE", path = "/disbursement/api")
 public interface PensionDisbursementFeignClient {
 	
 	@PostMapping("/disbursePension")

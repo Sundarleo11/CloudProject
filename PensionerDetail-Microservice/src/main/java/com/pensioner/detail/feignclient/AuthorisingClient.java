@@ -4,7 +4,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-@FeignClient(name = "Authorizatiion-Microservice", url = "http://localhost:8000/auth/api")
+@FeignClient(name = "AUTHORIZATION-SERVICE", path = "/auth/api")
 public interface AuthorisingClient {
 
 	@PostMapping("/authorize")

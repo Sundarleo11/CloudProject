@@ -1,36 +1,38 @@
 # Pension API Gateway
 
-Spring Cloud Gateway entry point for the four Pension Management backend services.
-The gateway keeps each request path unchanged and forwards request headers,
-including the `Authorization: Bearer ...` header, to the selected service.
+Combined Eureka registry and Spring Cloud Gateway Server MVC entry point for
+the four Pension Management backend services. The gateway keeps public request
+paths unchanged and forwards the `Authorization: Bearer ...` header to the
+selected service.
 
 ## Run
 
-Start the backend services, then from this directory run:
+Start this application first, then start all four backend services:
 
 ```shell
 mvn spring-boot:run
 ```
 
-The gateway listens on `http://localhost:8155` by default. Override service
-addresses using environment variables when running the gateway:
+The combined gateway and registry listens on `http://localhost:8155`. Eureka
+is available at `http://localhost:8155/eureka/`.
 
-| Environment variable | Default |
-|---|---|
-| `SERVER_PORT` | `8155` |
-| `AUTH_SERVICE_URI` | `http://localhost:8000` |
-| `DISBURSEMENT_SERVICE_URI` | `http://localhost:7000` |
-| `PENSIONER_SERVICE_URI` | `http://localhost:6001` |
-| `PROCESS_PENSION_SERVICE_URI` | `http://localhost:5000` |
+Backend services register using these canonical application names:
+
+| Eureka service name | Local port |
+|---|---:|
+| `AUTHORIZATION-SERVICE` | 8000 |
+| `PENSION-DISBURSEMENT-SERVICE` | 7000 |
+| `PENSIONER-DETAIL-SERVICE` | 6001 |
+| `PROCESS-PENSION-SERVICE` | 5000 |
 
 ## Routes
 
 | Gateway path prefix | Backend service |
 |---|---|
-| `/auth/**` | Authorization |
-| `/disbursement/**` | Pension Disbursement |
-| `/pensioner/**` | Pensioner Detail |
-| `/process/**` | Process Pension |
+| `/auth/**` | `AUTHORIZATION-SERVICE` |
+| `/disbursement/**` | `PENSION-DISBURSEMENT-SERVICE` |
+| `/pensioner/**` | `PENSIONER-DETAIL-SERVICE` |
+| `/process/**` | `PROCESS-PENSION-SERVICE` |
 
 For example, authenticate with
 `POST http://localhost:8155/auth/api/authenticate`, then call

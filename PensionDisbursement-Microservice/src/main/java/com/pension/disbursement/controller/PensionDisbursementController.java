@@ -17,7 +17,6 @@ import com.pension.disbursement.model.ProcessPensionInput;
 import com.pension.disbursement.model.ProcessPensionResponse;
 import com.pension.disbursement.service.PensionDisbursementServiceImpl;
 
-import io.swagger.annotations.ApiOperation;
 
 
 @CrossOrigin
@@ -32,7 +31,6 @@ public class PensionDisbursementController {
 	private AuthorisingClient authorisingClient;
 	
 	@PostMapping("/disbursePension")
-	@ApiOperation(notes = "Returns the Process Pension Responce code", value = "Find Process Responce Code")
 	public ProcessPensionResponse getResponse(
 			@RequestHeader(value = "Authorization", required = true) String requestTokenHeader,
 			@RequestBody ProcessPensionInput processpensionInput) throws AuthorizationException, AadharNumberNotFound
