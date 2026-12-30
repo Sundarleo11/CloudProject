@@ -54,9 +54,6 @@ flowchart LR
     Detail -->|Feign| Auth
 ```
 
-The diagram is generated from Mermaid Markdown by GitHub or an IDE Mermaid
-extension. It is not an image stored in the repository.
-
 ## Request Flow
 
 ```mermaid
