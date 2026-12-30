@@ -15,7 +15,7 @@
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 
-			<fileNamePattern>../logs/ProcessPension-Microservice/ProcessPension-Microservice-activity-%d{yyyy-MM-dd}.%i.log
+			<fileNamePattern>../z_logs/ProcessPension-Microservice/ProcessPension-Microservice-activity-%d{yyyy-MM-dd}.%i.log
 			</fileNamePattern>
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
@@ -41,7 +41,7 @@
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 			<!-- rollover daily -->
-			<fileNamePattern>../logs/ProcessPension-Microservice/ProcessPension-Microservice-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<fileNamePattern>../z_logs/ProcessPension-Microservice/ProcessPension-Microservice-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
 
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">

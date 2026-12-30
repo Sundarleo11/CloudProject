@@ -1,0 +1,72 @@
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: API-Gateway-Microservice/Dockerfile
+    ports:
+      - "${GATEWAY_PORT:-8155}:8155"
+    volumes:
+      - ./z_logs/API-Gateway-Microservice:/z_logs/API-Gateway-Microservice
+    restart: unless-stopped
+
+  authorization:
+    build:
+      context: .
+      dockerfile: Authorization-Microservice/Dockerfile
+    environment:
+      EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+    volumes:
+      - ./z_logs/Authorization-Microservice:/z_logs/Authorization-Microservice
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+  pensioner-detail:
+    build:
+      context: .
+      dockerfile: PensionerDetail-Microservice/Dockerfile
+    environment:
+      EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+    volumes:
+      - ./z_logs/PensionerDetail-Microservice:/z_logs/PensionerDetail-Microservice
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+  process-pension:
+    build:
+      context: .
+      dockerfile: ProcessPension-Microservice/Dockerfile
+    environment:
+      EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+    volumes:
+      - ./z_logs/ProcessPension-Microservice:/z_logs/ProcessPension-Microservice
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+  pension-disbursement:
+    build:
+      context: .
+      dockerfile: PensionDisbursement-Microservice/Dockerfile
+    environment:
+      EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+    volumes:
+      - ./z_logs/PensionDisbursement-Microservice:/z_logs/PensionDisbursement-Microservice
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+
+  angular:
+    build:
+      context: .
+      dockerfile: Angular/Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      - api-gateway
+    restart: unless-stopped

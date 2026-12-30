@@ -11,7 +11,7 @@
 		</encoder>
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-			<fileNamePattern>../logs/API-Gateway-Microservice/API-Gateway-Microservice-activity-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<fileNamePattern>../z_logs/API-Gateway-Microservice/API-Gateway-Microservice-activity-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
 				<maxFileSize>64 MB</maxFileSize>
@@ -32,7 +32,7 @@
 		</encoder>
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-			<fileNamePattern>../logs/API-Gateway-Microservice/API-Gateway-Microservice-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<fileNamePattern>../z_logs/API-Gateway-Microservice/API-Gateway-Microservice-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
 				<maxFileSize>64 MB</maxFileSize>

@@ -136,13 +136,41 @@ Open:
 | `/process/**` | `PROCESS-PENSION-SERVICE` |
 | `/disbursement/**` | `PENSION-DISBURSEMENT-SERVICE` |
 
+## Docker
+
+Build and start the full application from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open the frontend at `http://localhost:4200` and the gateway/Eureka dashboard at
+`http://localhost:8155/`. Stop the containers with `Ctrl+C`, then run
+`docker compose down`.
+
+The backend services communicate on the Compose network and are accessed
+through the gateway. The H2 databases are in-memory and reset when their
+containers restart.
+
+## Production Improvements
+
+- Externalize the JWT secret and database credentials.
+- Replace `NoOpPasswordEncoder` with BCrypt.
+- Replace in-memory H2 databases with a managed relational database.
+- Secure Eureka and expose it only inside a private network.
+- Harden the Docker Compose setup for production deployments.
+- Add gateway fallback handling and a consistent JSON error response.
+- Add CI/CD for Maven and Angular builds.
+- Add integration tests for Eureka discovery and gateway routing.
+
 ## Logging
 
-Four backend modules write to project-specific folders under the repository-level
-`logs/` directory:
+All five backend modules write to project-specific folders under the
+repository-level `z_logs/` directory:
 
 ```text
-logs/
+z_logs/
+|-- API-Gateway-Microservice/
 |-- Authorization-Microservice/
 |-- PensionDisbursement-Microservice/
 |-- PensionerDetail-Microservice/
@@ -157,33 +185,3 @@ Each log file starts with its service name:
 Console logs use green for INFO, yellow for WARN, red for ERROR, cyan for
 DEBUG, and blue for TRACE. ANSI rendering depends on the IDE console setting
 and may differ in a non-ANSI terminal.
-
-## Docker
-
-Build from each service directory after creating the Maven executable WAR:
-
-```powershell
-mvn clean package -DskipTests
-docker build -t pension/<service-name> .
-docker run --rm -p <host-port>:<container-port> pension/<service-name>
-```
-
-The Dockerfiles use Java 17 and the executable Spring Boot WAR artifact.
-
-| Docker image | Container port |
-|---|---:|
-| Authorization | 8000 |
-| Pensioner Detail | 6001 |
-| Process Pension | 5000 |
-| Pension Disbursement | 7000 |
-
-## Production Improvements
-
-- Externalize the JWT secret and database credentials.
-- Replace `NoOpPasswordEncoder` with BCrypt.
-- Replace in-memory H2 databases with a managed relational database.
-- Secure Eureka and expose it only inside a private network.
-- Add Docker Compose or Kubernetes manifests.
-- Add gateway fallback handling and a consistent JSON error response.
-- Add CI/CD for Maven and Angular builds.
-- Add integration tests for Eureka discovery and gateway routing.
