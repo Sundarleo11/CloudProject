@@ -15,8 +15,9 @@ Start this application first, then start all four backend services:
 mvn spring-boot:run
 ```
 
-The combined gateway and registry listens on `http://localhost:8155`. Eureka
-is available at `http://localhost:8155/eureka/`.
+The combined gateway and Eureka dashboard are available at
+`http://localhost:8155/`. The registry API is available at
+`http://localhost:8155/eureka/apps`.
 
 Backend services register using these canonical application names:
 

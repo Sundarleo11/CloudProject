@@ -124,8 +124,8 @@ npm start
 Open:
 
 - Frontend: `http://localhost:4200`
-- Gateway: `http://localhost:8155`
-- Eureka: `http://localhost:8155/eureka/`
+- Gateway and Eureka dashboard: `http://localhost:8155/`
+- Eureka registry API: `http://localhost:8155/eureka/apps`
 
 ## Public API Routes
 

@@ -13,7 +13,7 @@
 
 - Application name: `PROCESS-PENSION-SERVICE`
 - Local port: `5000`
-- Registry: `http://localhost:8155/eureka/`
+- Registry API: `http://localhost:8155/eureka/apps`
 
 ## Run
 

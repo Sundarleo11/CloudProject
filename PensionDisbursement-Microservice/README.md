@@ -13,7 +13,7 @@
 
 - Application name: `PENSION-DISBURSEMENT-SERVICE`
 - Local port: `7000`
-- Registry: `http://localhost:8155/eureka/`
+- Registry API: `http://localhost:8155/eureka/apps`
 
 ## Run
 

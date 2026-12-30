@@ -13,7 +13,7 @@
 
 - Application name: `PENSIONER-DETAIL-SERVICE`
 - Local port: `6001`
-- Registry: `http://localhost:8155/eureka/`
+- Registry API: `http://localhost:8155/eureka/apps`
 
 ## Run
 

@@ -12,7 +12,7 @@
 
 - Application name: `AUTHORIZATION-SERVICE`
 - Local port: `8000`
-- Registry: `http://localhost:8155/eureka/`
+- Registry API: `http://localhost:8155/eureka/apps`
 
 ## Run
 
