@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppComponent } from '../app.component';
-import { User } from '../interface/user';
+import { User } from '../interface/User';
 import { Service } from '../client-service/service';
 
 @Component({

@@ -149,12 +149,55 @@ The backend services communicate on the Compose network and are accessed
 through the gateway. The H2 databases are in-memory and reset when their
 containers restart.
 
+## Monitoring
+
+The Docker Compose stack includes Prometheus and Grafana. To test it locally:
+
+1. Start Docker Desktop, then run this from the repository root:
+
+    ```powershell
+    docker compose up --build -d
+    ```
+
+2. Confirm the containers are running:
+
+    ```powershell
+    docker compose ps
+    ```
+
+3. Open Prometheus targets at `http://localhost:9090/targets`. All five Spring
+    service targets should show `UP`.
+
+4. Open Prometheus at `http://localhost:9090` and run the query `up`. Each
+    target should return `1`. Try `jvm_memory_used_bytes` to see JVM metrics.
+
+5. Open Grafana at `http://localhost:3000`. On a fresh local setup, sign in
+    with username `admin` and password `admin`.
+
+6. In Grafana, open **Explore**, choose the **Prometheus** data source, and run
+    `up` or `http_server_requests_seconds_count`.
+
+7. Generate a sample request, then check the metrics again:
+
+    ```powershell
+    Invoke-WebRequest http://localhost:8155/auth/api/health-check
+    ```
+
+Metrics are scraped every 15 seconds, and Grafana's Prometheus datasource is
+provisioned automatically. Stop the stack with `docker compose down`.
+
+Set `GRAFANA_ADMIN_PASSWORD` in the environment before startup to replace the
+local default. Actuator metrics endpoints are available to Prometheus on the
+internal Compose network; the gateway uses a separate, unpublished management
+port.
+
 ## Production Improvements
 
 - Externalize the JWT secret and database credentials.
 - Replace `NoOpPasswordEncoder` with BCrypt.
 - Replace in-memory H2 databases with a managed relational database.
 - Secure Eureka and expose it only inside a private network.
+- Secure the monitoring UI and rotate the default local Grafana password.
 - Harden the Docker Compose setup for production deployments.
 - Add gateway fallback handling and a consistent JSON error response.
 - Add CI/CD for Maven and Angular builds.

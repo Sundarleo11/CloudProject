@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { User } from '../interface/user';
+import { User } from '../interface/User';
 import { map } from 'rxjs/operators';
 import { ProcessPensionInput } from '../interface/ProcessPensionInput';
 import { ProcessPensionResponse } from '../interface/ProcessPensionResponse';

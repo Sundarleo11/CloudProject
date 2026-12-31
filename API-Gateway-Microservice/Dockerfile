@@ -12,5 +12,5 @@ WORKDIR /app
 COPY --from=build /workspace/target/API-Gateway-Microservice-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8155
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=12 \
-    CMD curl --fail --silent http://localhost:8155/actuator/health || exit 1
+    CMD curl --fail --silent http://localhost:8156/actuator/health || exit 1
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
