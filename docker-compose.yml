@@ -15,6 +15,10 @@ services:
       dockerfile: Authorization-Microservice/Dockerfile
     environment:
       EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      AUTH_DB_URL: ${AUTH_DB_URL:-jdbc:h2:mem:testdb}
+      AUTH_DB_USERNAME: ${AUTH_DB_USERNAME:-sa}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-}
     volumes:
       - ./z_logs/Authorization-Microservice:/z_logs/Authorization-Microservice
     depends_on:
@@ -28,6 +32,9 @@ services:
       dockerfile: PensionerDetail-Microservice/Dockerfile
     environment:
       EUREKA_DEFAULT_ZONE: http://api-gateway:8155/eureka/
+      PENSIONER_DB_URL: ${PENSIONER_DB_URL:-jdbc:h2:mem:ipms_db}
+      PENSIONER_DB_USERNAME: ${PENSIONER_DB_USERNAME:-sa}
+      PENSIONER_DB_PASSWORD: ${PENSIONER_DB_PASSWORD:-}
     volumes:
       - ./z_logs/PensionerDetail-Microservice:/z_logs/PensionerDetail-Microservice
     depends_on:

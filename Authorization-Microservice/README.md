@@ -28,6 +28,35 @@ Gateway endpoints:
 
 Direct local context: `http://localhost:8000/auth`
 
+## Security configuration
+
+Passwords are checked with BCrypt. The local H2 seed users remain available
+for development (`sundar` / `sundar` and `test@user` / `password`), but their
+stored passwords are BCrypt hashes, not plaintext.
+
+The JWT signing key is supplied through the `JWT_SECRET` environment
+variable. For Docker Compose, copy the root `.env.example` to `.env`, replace
+the placeholder with a random secret, and start the stack from the repository
+root. The `.env` file is ignored by Git.
+
+For a direct PowerShell run, set the variable in the same terminal before
+starting the service:
+
+```powershell
+$env:JWT_SECRET = "<generated-random-secret>"
+mvn spring-boot:run
+```
+
+In IntelliJ, open **Run → Edit Configurations**, select the Authorization
+service run configuration, and add `JWT_SECRET=<generated-random-secret>` to
+**Environment variables**. IntelliJ does not automatically load the root
+`.env` file. Do not commit the real key or put it in `.env.example`.
+
+The authorization and pensioner H2 connection settings can be overridden with
+`AUTH_DB_URL`, `AUTH_DB_USERNAME`, `AUTH_DB_PASSWORD`, `PENSIONER_DB_URL`,
+`PENSIONER_DB_USERNAME`, and `PENSIONER_DB_PASSWORD`. Defaults are intended
+only for local development.
+
 ## Generate and validate a JWT
 
 ### 1. Authenticate

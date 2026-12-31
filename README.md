@@ -135,6 +135,21 @@ Open:
 
 ## Docker
 
+Before starting the full application, create a local environment file and set
+a random JWT signing key:
+
+```powershell
+Copy-Item .env.example .env
+$bytes = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+Put the generated value in `.env` as `JWT_SECRET`. The `.env` file is ignored
+by Git. Database URL, username, and password variables are also read from this
+file; the provided H2 defaults are for local development only.
+
 Build and start the full application from the repository root:
 
 ```powershell
@@ -193,8 +208,8 @@ port.
 
 ## Production Improvements
 
-- Externalize the JWT secret and database credentials.
-- Replace `NoOpPasswordEncoder` with BCrypt.
+- Replace the local H2 databases with managed production databases and rotate
+    credentials through a secrets manager.
 - Replace in-memory H2 databases with a managed relational database.
 - Secure Eureka and expose it only inside a private network.
 - Secure the monitoring UI and rotate the default local Grafana password.
