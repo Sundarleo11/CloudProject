@@ -28,6 +28,25 @@ Gateway endpoints:
 
 Direct local context: `http://localhost:8000/auth`
 
+## Login sequence
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Angular
+    participant Gateway as API Gateway
+    participant Auth as Authorization Service
+
+    User->>Angular: Enter username and password
+    Angular->>Gateway: POST /auth/api/authenticate
+    Gateway->>Auth: Forward credentials
+    Auth->>Auth: Validate user and password
+    Auth->>Auth: Generate JWT
+    Auth-->>Gateway: 200 with JWT
+    Gateway-->>Angular: JWT response
+    Angular-->>User: Navigate to the application
+```
+
 ## Security configuration
 
 Passwords are checked with BCrypt. The local H2 seed users remain available

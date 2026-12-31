@@ -77,6 +77,37 @@ sequenceDiagram
 The backend services register with Eureka and communicate through
 Eureka-discovered Feign or gateway load-balanced routes.
 
+## Service Communication
+
+```mermaid
+flowchart LR
+    Angular["Angular<br/>:4200"]
+    Gateway["API Gateway<br/>:8155"]
+    Eureka["Eureka Registry<br/>:8155"]
+    Auth["Authorization<br/>:8000"]
+    Detail["Pensioner Detail<br/>:6001"]
+    Process["Process Pension<br/>:5000"]
+    Disburse["Pension Disbursement<br/>:7000"]
+
+    Angular -->|HTTP| Gateway
+    Gateway -->|/auth/**| Auth
+    Gateway -->|/pensioner/**| Detail
+    Gateway -->|/process/**| Process
+    Gateway -->|/disbursement/**| Disburse
+
+    Auth --> Eureka
+    Detail --> Eureka
+    Process --> Eureka
+    Disburse --> Eureka
+
+    Process -->|Feign| Auth
+    Process -->|Feign| Detail
+    Process -->|Feign| Disburse
+    Detail -->|Feign| Auth
+    Disburse -->|Feign| Auth
+    Disburse -->|Feign| Detail
+```
+
 ## Run Locally
 
 ### 1. Start the gateway and registry

@@ -37,6 +37,23 @@ Backend services register using these canonical application names:
 | `/pensioner/**` | `PENSIONER-DETAIL-SERVICE` |
 | `/process/**` | `PROCESS-PENSION-SERVICE` |
 
+## Service registration sequence
+
+```mermaid
+sequenceDiagram
+    participant Backend as Backend Microservice
+    participant Eureka as Eureka Registry
+    participant Gateway as Spring Cloud Gateway
+
+    Backend->>Eureka: Start application
+    Backend->>Eureka: Register application name and instance
+    Eureka-->>Backend: Registration confirmed
+    Backend->>Eureka: Send periodic heartbeats
+    Gateway->>Eureka: Resolve registered application name
+    Eureka-->>Gateway: Return available instance
+    Gateway->>Backend: Forward the HTTP request
+```
+
 For example, authenticate with
 `POST http://localhost:8155/auth/api/authenticate`, then call
 `GET http://localhost:8155/pensioner/api/getAllPensioner` with the returned

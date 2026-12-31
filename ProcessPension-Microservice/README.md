@@ -93,6 +93,40 @@ Examples:
 - Public bank and `bankCharge: 500`: status `10`.
 - A different charge: status `21`.
 
+## Process pension sequence
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Angular
+    participant Gateway as API Gateway
+    participant Process as Process Pension
+    participant Auth as Authorization
+    participant Detail as Pensioner Detail
+    participant Disburse as Pension Disbursement
+
+    User->>Angular: Submit pension process request
+    Angular->>Gateway: POST /process/api/ProcessPension + JWT
+    Gateway->>Process: Forward request and bearer token
+    Process->>Auth: Validate JWT through Feign
+    Auth-->>Process: true or false
+
+    alt Valid JWT
+        Process->>Disburse: POST /disbursePension
+        Disburse->>Auth: Validate JWT through Feign
+        Auth-->>Disburse: Valid
+        Disburse->>Detail: Get pensioner by Aadhaar
+        Detail-->>Disburse: Pensioner bank details
+        Disburse->>Disburse: Compare bank charge
+        Disburse-->>Process: Status 10 or 21
+        Process-->>Gateway: Process pension response
+        Gateway-->>Angular: JSON response
+    else Invalid JWT
+        Process-->>Gateway: Authorization error
+        Gateway-->>Angular: Authorization error
+    end
+```
+
 ## API documentation
 
 - OpenAPI JSON: `http://localhost:8155/process/v3/api-docs`
