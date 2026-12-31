@@ -1,11 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ButtonModule } from 'primeng/button';
 
 import { PensionApiService } from '../../core/api/pension-api.service';
 import { PensionerDetail } from '../../interface/PensionerDetail';
-import { TableColumn } from '../../shared/data-table/data-table.component';
+import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 
 @Component({
   selector: 'app-pensioner-details',
+  standalone: true,
+  imports: [CommonModule, ButtonModule, DataTableComponent],
   templateUrl: './pensioner-details.component.html',
   styleUrls: ['./pensioner-details.component.scss']
 })

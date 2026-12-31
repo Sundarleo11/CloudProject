@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
+import { ButtonModule } from 'primeng/button';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-unauthorized',
+  standalone: true,
+  imports: [ButtonModule],
   template: `
     <main class="restricted-page">
       <section class="restricted-card">

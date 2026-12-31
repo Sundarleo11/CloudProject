@@ -4,6 +4,7 @@ import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-profile',
+  standalone: true,
   template: `
     <section class="page-heading">
       <div>

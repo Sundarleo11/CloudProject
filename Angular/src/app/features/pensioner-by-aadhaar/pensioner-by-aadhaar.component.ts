@@ -1,12 +1,17 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 
 import { PensionApiService } from '../../core/api/pension-api.service';
 import { PensionerDetail } from '../../interface/PensionerDetail';
-import { TableColumn } from '../../shared/data-table/data-table.component';
+import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 
 @Component({
   selector: 'app-pensioner-by-aadhaar',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, DataTableComponent],
   templateUrl: './pensioner-by-aadhaar.component.html',
   styleUrls: ['./pensioner-by-aadhaar.component.scss']
 })

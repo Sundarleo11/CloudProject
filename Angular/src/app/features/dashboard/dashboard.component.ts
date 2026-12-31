@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-dashboard',
+  standalone: true,
   template: `
     <section class="page-heading">
       <div>

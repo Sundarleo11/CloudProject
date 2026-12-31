@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 
 import { PensionApiService } from '../../core/api/pension-api.service';
 import { ProcessPensionInput } from '../../interface/ProcessPensionInput';
 import { ProcessPensionResponse } from '../../interface/ProcessPensionResponse';
-import { TableColumn } from '../../shared/data-table/data-table.component';
+import { DataTableComponent, TableColumn } from '../../shared/data-table/data-table.component';
 
 interface ProcessPensionResult extends ProcessPensionResponse {
   aadharNumber: number;
@@ -12,6 +15,8 @@ interface ProcessPensionResult extends ProcessPensionResponse {
 
 @Component({
   selector: 'app-process-pension',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, DataTableComponent],
   templateUrl: './process-pension.component.html',
   styleUrls: ['./process-pension.component.scss']
 })

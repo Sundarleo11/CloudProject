@@ -13,7 +13,7 @@ interface TokenClaims {
 export class AuthSessionService {
   private readonly tokenKey = 'pension.accessToken';
   private readonly expiredSubject = new Subject<void>();
-  private expiryTimer: any;
+  private expiryTimer: number | undefined;
   readonly expired$: Observable<void> = this.expiredSubject.asObservable();
 
   constructor() {
