@@ -10,6 +10,7 @@
           "skipTests": true
         },
         "@schematics/angular:component": {
+          "style": "scss",
           "skipTests": true
         },
         "@schematics/angular:directive": {
@@ -49,8 +50,8 @@
               "node_modules/primeng/resources/themes/nova-light/theme.css",
               "node_modules/primeng/resources/primeng.min.css",
               "node_modules/primeicons/primeicons.css",
-              "src/tailwind.generated.css",
-              "src/styles.css"
+              "src/tailwind.generated.scss",
+              "src/styles.scss"
             ],
             "scripts": []
           },
@@ -118,8 +119,8 @@
               "node_modules/primeng/resources/themes/nova-light/theme.css",
               "node_modules/primeng/resources/primeng.min.css",
               "node_modules/primeicons/primeicons.css",
-              "src/tailwind.generated.css",
-              "src/styles.css"
+              "src/tailwind.generated.scss",
+              "src/styles.scss"
             ]
           }
         },

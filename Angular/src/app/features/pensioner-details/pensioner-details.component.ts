@@ -7,7 +7,7 @@ import { TableColumn } from '../../shared/data-table/data-table.component';
 @Component({
   selector: 'app-pensioner-details',
   templateUrl: './pensioner-details.component.html',
-  styleUrls: ['./pensioner-details.component.css']
+  styleUrls: ['./pensioner-details.component.scss']
 })
 export class PensionerDetailsComponent implements OnInit {
   rows: PensionerDetail[] = [];

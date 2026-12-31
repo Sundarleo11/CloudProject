@@ -10,8 +10,8 @@
     "test": "ng test",
     "pretest": "npm run tailwind:build",
     "lint": "ng lint",
-    "tailwind:build": "cross-env NODE_ENV=production tailwindcss build ./src/tailwind.input.css -o ./src/tailwind.generated.css",
-    "tailwind:watch": "cross-env NODE_ENV=production tailwindcss build ./src/tailwind.input.css -o ./src/tailwind.generated.css --watch",
+    "tailwind:build": "cross-env NODE_ENV=production tailwindcss build ./src/tailwind.input.scss -o ./src/tailwind.generated.scss",
+    "tailwind:watch": "cross-env NODE_ENV=production tailwindcss build ./src/tailwind.input.scss -o ./src/tailwind.generated.scss --watch",
     "e2e": "ng e2e"
   },
   "private": true,

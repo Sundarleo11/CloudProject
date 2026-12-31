@@ -13,7 +13,7 @@ interface DisbursementResult extends ProcessPensionResponse {
 @Component({
   selector: 'app-pension-disbursement',
   templateUrl: './pension-disbursement.component.html',
-  styleUrls: ['./pension-disbursement.component.css']
+  styleUrls: ['./pension-disbursement.component.scss']
 })
 export class PensionDisbursementComponent {
   form: FormGroup;

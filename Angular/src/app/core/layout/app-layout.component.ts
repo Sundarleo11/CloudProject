@@ -8,7 +8,7 @@ import { AuthSessionService } from '../auth/auth-session.service';
 @Component({
   selector: 'app-layout',
   templateUrl: './app-layout.component.html',
-  styleUrls: ['./app-layout.component.css']
+  styleUrls: ['./app-layout.component.scss']
 })
 export class AppLayoutComponent implements OnInit, OnDestroy {
   username: string;

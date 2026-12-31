@@ -8,7 +8,7 @@ import { TableColumn } from '../../shared/data-table/data-table.component';
 @Component({
   selector: 'app-pensioner-by-aadhaar',
   templateUrl: './pensioner-by-aadhaar.component.html',
-  styleUrls: ['./pensioner-by-aadhaar.component.css']
+  styleUrls: ['./pensioner-by-aadhaar.component.scss']
 })
 export class PensionerByAadhaarComponent {
   form: FormGroup;

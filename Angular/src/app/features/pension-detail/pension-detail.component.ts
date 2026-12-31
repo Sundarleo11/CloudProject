@@ -9,7 +9,7 @@ import { TableColumn } from '../../shared/data-table/data-table.component';
 @Component({
   selector: 'app-pension-detail',
   templateUrl: './pension-detail.component.html',
-  styleUrls: ['./pension-detail.component.css']
+  styleUrls: ['./pension-detail.component.scss']
 })
 export class PensionDetailComponent {
   form: FormGroup;

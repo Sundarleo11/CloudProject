@@ -13,7 +13,7 @@ interface ProcessPensionResult extends ProcessPensionResponse {
 @Component({
   selector: 'app-process-pension',
   templateUrl: './process-pension.component.html',
-  styleUrls: ['./process-pension.component.css']
+  styleUrls: ['./process-pension.component.scss']
 })
 export class ProcessPensionComponent {
   form: FormGroup;
