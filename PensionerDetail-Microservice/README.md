@@ -37,6 +37,9 @@ GET http://localhost:8155/pensioner/api/getAllPensioner
 Authorization: Bearer <jwt-token>
 ```
 
+For direct Postman testing, use
+`http://localhost:6001/pensioner/api/getAllPensioner` instead.
+
 A valid token returns a JSON array containing the pensioner records.
 
 ## Get a pensioner by Aadhaar number
@@ -45,6 +48,10 @@ A valid token returns a JSON array containing the pensioner records.
 GET http://localhost:8155/pensioner/api/PensionerDetailByAadhaar/420559429029
 Authorization: Bearer <jwt-token>
 ```
+
+For direct Postman testing, use
+`http://localhost:6001/pensioner/api/PensionerDetailByAadhaar/420559429029`
+instead.
 
 Expected behavior:
 

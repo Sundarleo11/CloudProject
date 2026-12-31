@@ -3,7 +3,6 @@ package com.pensioner.detail.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -16,7 +15,6 @@ import com.pensioner.detail.feignclient.AuthorisingClient;
 import com.pensioner.detail.model.PensionerDetail;
 import com.pensioner.detail.service.PensionerDetailServiceImpl;
 
-@CrossOrigin
 @RestController
 @RequestMapping(value = "/api")
 public class PensionerDetailController {

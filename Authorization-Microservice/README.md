@@ -39,12 +39,15 @@ POST http://localhost:8155/auth/api/authenticate
 Content-Type: application/json
 ```
 
+For direct Postman testing, use
+`http://localhost:8000/auth/api/authenticate` instead.
+
 Body:
 
 ```json
 {
-  "userName": "sundar",
-  "password": "sundar"
+  "userName": "test@user",
+  "password": "password"
 }
 ```
 
@@ -66,6 +69,9 @@ Send an authenticated `POST` request:
 POST http://localhost:8155/auth/api/authorize
 Authorization: Bearer <jwt-token>
 ```
+
+For direct Postman testing, use
+`http://localhost:8000/auth/api/authorize` instead.
 
 The response is `true` when the token is valid and `false` when it is invalid
 or expired.

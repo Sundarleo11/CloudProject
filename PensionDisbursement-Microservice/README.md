@@ -37,6 +37,9 @@ Authorization: Bearer <jwt-token>
 Content-Type: application/json
 ```
 
+For direct Postman testing, use
+`http://localhost:7000/disbursement/api/disbursePension` instead.
+
 Body:
 
 ```json

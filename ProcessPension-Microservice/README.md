@@ -38,6 +38,9 @@ Authorization: Bearer <jwt-token>
 Content-Type: application/json
 ```
 
+For direct Postman testing, use
+`http://localhost:5000/process/api/PensionDetail` instead.
+
 Body:
 
 ```json
@@ -62,6 +65,9 @@ POST http://localhost:8155/process/api/ProcessPension
 Authorization: Bearer <jwt-token>
 Content-Type: application/json
 ```
+
+For direct Postman testing, use
+`http://localhost:5000/process/api/ProcessPension` instead.
 
 Body:
 

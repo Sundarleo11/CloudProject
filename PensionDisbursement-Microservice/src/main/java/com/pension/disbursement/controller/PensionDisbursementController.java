@@ -3,7 +3,6 @@ package com.pension.disbursement.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -19,7 +18,6 @@ import com.pension.disbursement.service.PensionDisbursementServiceImpl;
 
 
 
-@CrossOrigin
 @RestController
 @RequestMapping(value = "/api")
 public class PensionDisbursementController {

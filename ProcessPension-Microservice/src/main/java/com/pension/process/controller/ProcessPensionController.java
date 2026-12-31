@@ -1,7 +1,6 @@
 package com.pension.process.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -18,7 +17,6 @@ import com.pension.process.model.ProcessPensionInput;
 import com.pension.process.model.ProcessPensionResponse;
 import com.pension.process.service.ProcessPensionServiceImpl;
 
-@CrossOrigin
 @RestController
 @RequestMapping(value = "/api")
 public class ProcessPensionController {
