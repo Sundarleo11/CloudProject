@@ -61,21 +61,18 @@ h1 {
 }
 
 .form-group label {
+  display: block;
   margin-bottom: 0.45rem;
   color: #344158;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-.form-control {
-  min-height: 46px;
-}
-
 .password-field {
   position: relative;
 }
 
-.password-field .form-control {
+.password-field .p-inputtext {
   padding-right: 4.5rem;
 }
 
@@ -84,18 +81,11 @@ h1 {
   top: 50%;
   right: 0.75rem;
   transform: translateY(-50%);
-  border: 0;
-  background: transparent;
-  color: #4967cf;
-  font-size: 0.85rem;
-  font-weight: 600;
 }
 
 .sign-in-button {
   width: 100%;
-  min-height: 46px;
   margin-top: 0.4rem;
-  font-weight: 600;
 }
 
 @media (max-width: 480px) {

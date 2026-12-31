@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
       <p class="status-code">404</p>
       <h1>Page not found</h1>
       <p>The page you requested does not exist.</p>
-      <a class="btn btn-primary" routerLink="/dashboard">Back to dashboard</a>
+      <a pButton routerLink="/dashboard" label="Back to dashboard"></a>
     </section>
   `,
   styles: [`

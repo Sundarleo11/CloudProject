@@ -5,49 +5,50 @@
   </div>
 </section>
 
-<section class="card content-card">
-  <div class="card-body">
-    <h2 class="section-title">Pensioner information</h2>
-    <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
-      <div class="row">
-        <div class="form-group col-md-6">
-          <label for="aadharNumber">Aadhaar number</label>
-          <input id="aadharNumber" class="form-control" type="text" inputmode="numeric" maxlength="12" formControlName="aadharNumber">
-          <small class="field-error" *ngIf="form.controls.aadharNumber.touched && form.controls.aadharNumber.invalid">Enter a 12-digit Aadhaar number.</small>
-        </div>
-        <div class="form-group col-md-6">
-          <label for="name">Name</label>
-          <input id="name" class="form-control" type="text" formControlName="name">
-          <small class="field-error" *ngIf="form.controls.name.touched && form.controls.name.invalid">Name is required.</small>
-        </div>
-        <div class="form-group col-md-6">
-          <label for="dateOfBirth">Date of birth</label>
-          <input id="dateOfBirth" class="form-control" type="date" formControlName="dateOfBirth">
-          <small class="field-error" *ngIf="form.controls.dateOfBirth.touched && form.controls.dateOfBirth.invalid">Date of birth is required.</small>
-        </div>
-        <div class="form-group col-md-6">
-          <label for="pan">PAN</label>
-          <input id="pan" class="form-control" type="text" formControlName="pan">
-          <small class="field-error" *ngIf="form.controls.pan.touched && form.controls.pan.invalid">PAN is required.</small>
-        </div>
-        <div class="form-group col-md-6">
-          <label for="pensionType">Pension type</label>
-          <input id="pensionType" class="form-control" type="text" formControlName="pensionType">
-          <small class="field-error" *ngIf="form.controls.pensionType.touched && form.controls.pensionType.invalid">Pension type is required.</small>
-        </div>
+<section class="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <h2 class="section-title">Pensioner information</h2>
+  <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="aadharNumber">Aadhaar number</label>
+        <input pInputText id="aadharNumber" class="w-full" type="text" inputmode="numeric" maxlength="12" formControlName="aadharNumber">
+        <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.aadharNumber.touched && form.controls.aadharNumber.invalid">Enter a 12-digit Aadhaar number.</small>
       </div>
-      <button type="submit" class="btn btn-primary" [disabled]="loading">
-        {{ loading ? 'Calculating…' : 'Calculate pension' }}
-      </button>
-    </form>
-  </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="name">Name</label>
+        <input pInputText id="name" class="w-full" type="text" formControlName="name">
+        <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.name.touched && form.controls.name.invalid">Name is required.</small>
+      </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="dateOfBirth">Date of birth</label>
+        <input pInputText id="dateOfBirth" class="w-full" type="date" formControlName="dateOfBirth">
+        <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.dateOfBirth.touched && form.controls.dateOfBirth.invalid">Date of birth is required.</small>
+      </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="pan">PAN</label>
+        <input pInputText id="pan" class="w-full" type="text" formControlName="pan">
+        <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.pan.touched && form.controls.pan.invalid">PAN is required.</small>
+      </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700" for="pensionType">Pension type</label>
+        <input pInputText id="pensionType" class="w-full" type="text" formControlName="pensionType">
+        <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.pensionType.touched && form.controls.pensionType.invalid">Pension type is required.</small>
+      </div>
+    </div>
+    <button pButton type="submit" class="mt-6" [disabled]="loading" [label]="loading ? 'Calculating…' : 'Calculate pension'"></button>
+  </form>
 </section>
 
-<div class="loading-state" *ngIf="loading" role="status">Calculating pension details…</div>
-<div class="alert alert-danger mt-3" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+<div class="loading-state" *ngIf="loading" role="status">
+  <span class="mr-3 inline-block h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-r-transparent"></span>
+  Calculating pension details…
+</div>
+<div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700" *ngIf="errorMessage" role="alert">
+  <i class="pi pi-exclamation-circle mr-2" aria-hidden="true"></i>{{ errorMessage }}
+</div>
 
-<section class="card content-card result-card" *ngIf="submitted && !loading && !errorMessage">
-  <div class="card-body">
+<section class="result-card" *ngIf="submitted && !loading && !errorMessage">
+  <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
     <h2 class="section-title">Pension calculation result</h2>
     <app-data-table [rows]="rows" [columns]="columns" emptyMessage="No pension details were returned."></app-data-table>
   </div>

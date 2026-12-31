@@ -11,11 +11,7 @@ import { AuthService } from '../../core/auth/auth.service';
         <p class="status-code">401</p>
         <h1>Access Restricted</h1>
         <p>You need to sign in to access this page.</p>
-        <button
-          type="button"
-          class="btn btn-primary"
-          (click)="goToLogin()"
-        >Go to Login</button>
+        <button pButton type="button" label="Go to Login" (click)="goToLogin()"></button>
       </section>
     </main>
   `,

@@ -20,7 +20,7 @@
         (click)="toggleMenu()">
         <span class="avatar">{{ avatarInitial }}</span>
         <span class="account-name">{{ username }}</span>
-        <span class="menu-caret">▾</span>
+        <span class="pi pi-chevron-down menu-caret" aria-hidden="true"></span>
       </button>
       <div class="account-menu" *ngIf="menuOpen">
         <a routerLink="/profile" (click)="closeMenu()">Profile</a>

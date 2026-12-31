@@ -1,46 +1,48 @@
-<div class="table-toolbar">
-  <label class="sr-only" for="table-search">Search records</label>
-  <input
-    id="table-search"
-    type="search"
-    class="form-control table-search"
-    placeholder="Search records"
-    [(ngModel)]="searchText"
-    (ngModelChange)="onSearchChange()">
-</div>
-
-<div class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
-    <thead>
-      <tr>
-        <th *ngFor="let column of columns" scope="col">
-          <button type="button" class="sort-button" (click)="sortBy(column)">
-            {{ column.label }}
-            <span *ngIf="sortKey === column.key">{{ sortAscending ? '▲' : '▼' }}</span>
-          </button>
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let row of visibleRows">
-        <td *ngFor="let column of columns">{{ displayValue(row, column) }}</td>
-      </tr>
-      <tr *ngIf="filteredRows.length === 0">
-        <td class="empty-cell" [attr.colspan]="columns.length">{{ emptyMessage }}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="table-pagination" *ngIf="filteredRows.length > pageSize">
-  <span>{{ filteredRows.length }} records</span>
-  <div class="pagination-controls">
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="previousPage()" [disabled]="page === 1">
-      Previous
-    </button>
-    <span>Page {{ page }} of {{ totalPages }}</span>
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="nextPage()" [disabled]="page === totalPages">
-      Next
-    </button>
-  </div>
-</div>
+<p-table
+  #table
+  [value]="rows || []"
+  [paginator]="rows.length > pageSize"
+  [rows]="pageSize"
+  [rowsPerPageOptions]="[8, 16, 32]"
+  [globalFilterFields]="filterFields"
+  [responsive]="true"
+  [rowHover]="true"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
+  styleClass="p-datatable-sm p-datatable-striped">
+  <ng-template pTemplate="caption">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-gray-700">Records</span>
+      <label class="relative block w-full sm:w-72">
+        <span class="sr-only">Search records</span>
+        <i class="pi pi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" aria-hidden="true"></i>
+        <input
+          pInputText
+          id="table-search"
+          type="search"
+          class="w-full pl-10"
+          placeholder="Search records"
+          [(ngModel)]="searchText"
+          (ngModelChange)="table.filterGlobal($event, 'contains')">
+      </label>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="header">
+    <tr>
+      <th *ngFor="let column of columns" [pSortableColumn]="column.key" scope="col">
+        {{ column.label }}
+        <p-sortIcon [field]="column.key"></p-sortIcon>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-row>
+    <tr>
+      <td *ngFor="let column of columns">{{ displayValue(row, column) }}</td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td class="empty-cell" [attr.colspan]="columns.length">{{ emptyMessage }}</td>
+    </tr>
+  </ng-template>
+</p-table>
