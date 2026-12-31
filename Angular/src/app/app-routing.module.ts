@@ -1,51 +1,53 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { HomeComponent } from './home/home.component';
-import { LoginComponent } from './login/login.component';
-import { PensionDetailComponent } from './PensionDetail/pension-detail.component';
-import { PensionDisbursementComponent } from './PensionDisbursement/pension-disbursement.component';
-import { PensionerByAadharComponent } from './PensionerByAadharCard/pensioner-by-aadhar.component';
-import { PensionerDetailsComponent } from './PensionerDetails/pensioner-details.component';
-import { ProcessPensionComponent } from './ProcessPension/process-pension.component';
+
+import { AuthGuard } from './core/auth/auth.guard';
+import { AppLayoutComponent } from './core/layout/app-layout.component';
+import { NotFoundComponent } from './core/pages/not-found.component';
+import { ProfileComponent } from './core/pages/profile.component';
+import { LoginComponent } from './features/auth/login.component';
+import { UnauthorizedComponent } from './features/auth/unauthorized.component';
 
 const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  { path: 'unauthorized', component: UnauthorizedComponent },
   {
-    path:"",
-    redirectTo:"login",
-    pathMatch:"full"
+    path: '',
+    component: AppLayoutComponent,
+    canActivate: [AuthGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        loadChildren: './features/dashboard/dashboard.module#DashboardModule'
+      },
+      {
+        path: 'pensionerDetails',
+        loadChildren: './features/pensioner-details/pensioner-details.module#PensionerDetailsModule'
+      },
+      {
+        path: 'pensionDisbursement',
+        loadChildren: './features/pension-disbursement/pension-disbursement.module#PensionDisbursementModule'
+      },
+      {
+        path: 'pensionDetail',
+        loadChildren: './features/pension-detail/pension-detail.module#PensionDetailModule'
+      },
+      {
+        path: 'processPension',
+        loadChildren: './features/process-pension/process-pension.module#ProcessPensionModule'
+      },
+      {
+        path: 'pensionerByAadhaar',
+        loadChildren: './features/pensioner-by-aadhaar/pensioner-by-aadhaar.module#PensionerByAadhaarModule'
+      },
+      { path: 'pensionerByAaadhar', redirectTo: 'pensionerByAadhaar', pathMatch: 'full' },
+      { path: 'home', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'profile', component: ProfileComponent },
+      { path: 'not-found', component: NotFoundComponent }
+    ]
   },
-  
-  {
-    path:"login",
-    component:LoginComponent
-  },
-
-  {
-    path:"home",
-    component:HomeComponent
-  },
-  {
-    path:"pensionerDetails",
-    component:PensionerDetailsComponent
-  },
-  {
-    path:"pensionDisbursement",
-    component:PensionDisbursementComponent
-  },
-  {
-    path:"pensionDetail",
-    component:PensionDetailComponent
-  },
-  {
-    path:"processPension",
-    component:ProcessPensionComponent
-  },
-  {
-    path:"pensionerByAaadhar",
-    component:PensionerByAadharComponent
-  }
-  
-
+  { path: '**', redirectTo: 'not-found' }
 ];
 
 @NgModule({

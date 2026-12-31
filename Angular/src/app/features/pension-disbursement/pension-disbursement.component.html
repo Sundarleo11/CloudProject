@@ -1,0 +1,44 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">PENSION SERVICES</p>
+    <h1>Pension Disbursement</h1>
+  </div>
+</section>
+
+<section class="card content-card">
+  <div class="card-body">
+    <h2 class="section-title">Disbursement details</h2>
+    <form [formGroup]="form" (ngSubmit)="disburse()" novalidate>
+      <div class="row">
+        <div class="form-group col-md-6">
+          <label for="aadharNumber">Aadhaar number</label>
+          <input id="aadharNumber" class="form-control" type="text" inputmode="numeric" maxlength="12" formControlName="aadharNumber">
+          <small class="field-error" *ngIf="form.controls.aadharNumber.touched && form.controls.aadharNumber.invalid">Enter a 12-digit Aadhaar number.</small>
+        </div>
+        <div class="form-group col-md-6">
+          <label for="pensionAmount">Pension amount</label>
+          <input id="pensionAmount" class="form-control" type="number" min="0" step="0.01" formControlName="pensionAmount">
+          <small class="field-error" *ngIf="form.controls.pensionAmount.touched && form.controls.pensionAmount.invalid">Enter a valid pension amount.</small>
+        </div>
+        <div class="form-group col-md-6">
+          <label for="bankCharge">Bank charge</label>
+          <input id="bankCharge" class="form-control" type="number" min="0" step="0.01" formControlName="bankCharge">
+          <small class="field-error" *ngIf="form.controls.bankCharge.touched && form.controls.bankCharge.invalid">Enter a valid bank charge.</small>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="loading">
+        {{ loading ? 'Submitting…' : 'Submit disbursement' }}
+      </button>
+    </form>
+  </div>
+</section>
+
+<div class="loading-state" *ngIf="loading" role="status">Submitting disbursement request…</div>
+<div class="alert alert-danger mt-3" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+
+<section class="card content-card result-card" *ngIf="submitted && !loading && !errorMessage">
+  <div class="card-body">
+    <h2 class="section-title">Disbursement result</h2>
+    <app-data-table [rows]="rows" [columns]="columns" emptyMessage="The service returned no disbursement result."></app-data-table>
+  </div>
+</section>

@@ -1,8 +1,7 @@
-export interface PensionerInput{
-    aadharNumber:number,
-    name:String,
-    dateOfBirth:Date,
-    pan:String,
-    pensionType:String,
-
+export interface PensionerInput {
+  aadharNumber: number;
+  name: string;
+  dateOfBirth: string;
+  pan: string;
+  pensionType: string;
 }

@@ -1,0 +1,46 @@
+<div class="table-toolbar">
+  <label class="sr-only" for="table-search">Search records</label>
+  <input
+    id="table-search"
+    type="search"
+    class="form-control table-search"
+    placeholder="Search records"
+    [(ngModel)]="searchText"
+    (ngModelChange)="onSearchChange()">
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th *ngFor="let column of columns" scope="col">
+          <button type="button" class="sort-button" (click)="sortBy(column)">
+            {{ column.label }}
+            <span *ngIf="sortKey === column.key">{{ sortAscending ? '▲' : '▼' }}</span>
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of visibleRows">
+        <td *ngFor="let column of columns">{{ displayValue(row, column) }}</td>
+      </tr>
+      <tr *ngIf="filteredRows.length === 0">
+        <td class="empty-cell" [attr.colspan]="columns.length">{{ emptyMessage }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="table-pagination" *ngIf="filteredRows.length > pageSize">
+  <span>{{ filteredRows.length }} records</span>
+  <div class="pagination-controls">
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="previousPage()" [disabled]="page === 1">
+      Previous
+    </button>
+    <span>Page {{ page }} of {{ totalPages }}</span>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="nextPage()" [disabled]="page === totalPages">
+      Next
+    </button>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">PENSIONERS</p>
+    <h1>Pensioner Details</h1>
+  </div>
+</section>
+
+<section class="card content-card">
+  <div class="card-body">
+    <div class="loading-state" *ngIf="loading" role="status">Loading pensioner details…</div>
+    <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="btn btn-link p-0 ms-2" (click)="loadRows()">Retry</button>
+    </div>
+    <app-data-table
+      *ngIf="!loading && !errorMessage"
+      [rows]="rows"
+      [columns]="columns"
+      emptyMessage="No pensioner records are available.">
+    </app-data-table>
+  </div>
+</section>
