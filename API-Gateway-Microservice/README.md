@@ -37,6 +37,31 @@ Backend services register using these canonical application names:
 | `/pensioner/**` | `PENSIONER-DETAIL-SERVICE` |
 | `/process/**` | `PROCESS-PENSION-SERVICE` |
 
+## Fallback and error responses
+
+Each service route has a Resilience4j circuit breaker. If the gateway cannot
+reach a registered service, it returns HTTP `503 Service Unavailable` with a
+consistent JSON body:
+
+```json
+{
+  "timestamp": "2026-12-31T12:00:00Z",
+  "status": 503,
+  "code": "SERVICE_UNAVAILABLE",
+  "message": "The process service is temporarily unavailable",
+  "path": "/process/api/ProcessPension"
+}
+```
+
+Unknown routes also use the same JSON shape with HTTP `404` and code
+`NOT_FOUND`. Backend business responses are otherwise forwarded unchanged.
+
+Run the gateway integration tests from this directory:
+
+```shell
+mvn test
+```
+
 ## Service registration sequence
 
 ```mermaid

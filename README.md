@@ -245,9 +245,7 @@ port.
 - Secure Eureka and expose it only inside a private network.
 - Secure the monitoring UI and rotate the default local Grafana password.
 - Harden the Docker Compose setup for production deployments.
-- Add gateway fallback handling and a consistent JSON error response.
 - Add CI/CD for Maven and Angular builds.
-- Add integration tests for Eureka discovery and gateway routing.
 
 ## Logging
 
