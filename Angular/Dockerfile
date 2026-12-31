@@ -1,11 +1,11 @@
-FROM node:20.18.0-alpine AS build
+FROM node:22.20.0-alpine AS build
 WORKDIR /app
 COPY Angular/package.json Angular/package-lock.json ./
-RUN npm ci --legacy-peer-deps
+RUN npm ci
 COPY Angular/ ./
-RUN npm run build -- --prod
+RUN npm run build -- --configuration production
 
 FROM nginx:1.27-alpine
 COPY Angular/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist/policy-app/ /usr/share/nginx/html/
+COPY --from=build /app/dist/policy-app/browser/ /usr/share/nginx/html/
 EXPOSE 80

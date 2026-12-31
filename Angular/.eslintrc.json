@@ -1,28 +1,29 @@
 {
   "root": true,
   "ignorePatterns": [
-    "projects/**/*",
-    "e2e/**/*"
+    "projects/**/*"
   ],
   "overrides": [
     {
       "files": [
         "*.ts"
       ],
-      "parser": "@typescript-eslint/parser",
-      "parserOptions": {
-        "sourceType": "module"
-      },
-      "plugins": [
-        "@typescript-eslint",
-        "@angular-eslint"
-      ],
       "extends": [
         "eslint:recommended",
         "plugin:@typescript-eslint/recommended",
-        "plugin:@angular-eslint/recommended"
+        "plugin:@angular-eslint/recommended",
+        "plugin:@angular-eslint/template/process-inline-templates"
       ],
       "rules": {
+        "@angular-eslint/prefer-inject": "off",
+        "@angular-eslint/directive-selector": [
+          "error",
+          {
+            "type": "attribute",
+            "prefix": "app",
+            "style": "camelCase"
+          }
+        ],
         "@angular-eslint/component-selector": [
           "error",
           {
@@ -38,9 +39,12 @@
         "*.html"
       ],
       "extends": [
-        "plugin:@angular-eslint/template/recommended"
+        "plugin:@angular-eslint/template/recommended",
+        "plugin:@angular-eslint/template/accessibility"
       ],
-      "rules": {}
+      "rules": {
+        "@angular-eslint/template/elements-content": "off"
+      }
     }
   ]
 }

@@ -78,7 +78,7 @@ export class AuthSessionService {
       }
       const decoded = window.atob(payload);
       return JSON.parse(decoded) as TokenClaims;
-    } catch (error) {
+    } catch {
       return null;
     }
   }

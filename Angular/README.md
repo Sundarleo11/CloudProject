@@ -2,7 +2,8 @@
 
 [Back to the main project README](../README.md)
 
-This is the Angular 15.2 standalone application. Use Node.js 18.10 or later.
+This is the Angular 20 standalone application. Use Node.js 20.19 or later, or
+Node.js 22.12 or later.
 
 ## Development
 
@@ -12,7 +13,8 @@ Run `npm install` once, then `npm start` to start the development server at
 
 ## Build and checks
 
-- `npm run build` generates the production build in `dist/policy-app`.
+- `npm run build` generates the production browser build in
+  `dist/policy-app/browser`.
 - `npm test` runs the Karma/Jasmine unit tests. Use
   `npm test -- --browsers=ChromeHeadless` for headless Chrome.
 - `npm run lint` runs ESLint for TypeScript and templates.
