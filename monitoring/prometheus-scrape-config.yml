@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api-gateway:8156"]
+
+  - job_name: authorization
+    metrics_path: /auth/actuator/prometheus
+    static_configs:
+      - targets: ["authorization:8000"]
+
+  - job_name: pensioner-detail
+    metrics_path: /pensioner/actuator/prometheus
+    static_configs:
+      - targets: ["pensioner-detail:6001"]
+
+  - job_name: process-pension
+    metrics_path: /process/actuator/prometheus
+    static_configs:
+      - targets: ["process-pension:5000"]
+
+  - job_name: pension-disbursement
+    metrics_path: /disbursement/actuator/prometheus
+    static_configs:
+      - targets: ["pension-disbursement:7000"]

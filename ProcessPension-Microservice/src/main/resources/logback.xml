@@ -15,7 +15,7 @@
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 
-			<fileNamePattern>logs/activity-%d{yyyy-MM-dd}.%i.log
+			<fileNamePattern>../z_logs/ProcessPension-Microservice/ProcessPension-Microservice-activity-%d{yyyy-MM-dd}.%i.log
 			</fileNamePattern>
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
@@ -41,7 +41,7 @@
 		<rollingPolicy
 			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 			<!-- rollover daily -->
-			<fileNamePattern>logs/error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+			<fileNamePattern>../z_logs/ProcessPension-Microservice/ProcessPension-Microservice-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
 
 			<timeBasedFileNamingAndTriggeringPolicy
 				class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
@@ -63,7 +63,7 @@
 		class="ch.qos.logback.core.ConsoleAppender">
 		<!-- encoder defaults to ch.qos.logback.classic.encoder.PatternLayoutEncoder -->
 		<encoder>
-			<pattern>${myTimestamp} - %msg%n</pattern>
+			<pattern>${myTimestamp} - %highlight(%-5level){TRACE=blue,DEBUG=cyan,INFO=green,WARN=yellow,ERROR=red} %cyan(%logger{36}) - %msg%n</pattern>
 		</encoder>
 		
 		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">

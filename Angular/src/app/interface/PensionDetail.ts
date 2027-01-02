@@ -1,8 +1,7 @@
-export interface PensionDetail{
-    name:String,
-    dateOfBirth:Date,
-    pan:String,
-    pensionType:String,
-    pensionAmount:number
-
+export interface PensionDetail {
+  name: string;
+  dateOfBirth: Date;
+  pan: string;
+  pensionType: string;
+  pensionAmount: number;
 }

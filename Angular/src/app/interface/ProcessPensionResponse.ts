@@ -1,3 +1,3 @@
-export interface ProcessPensionResponse{
-    statusCode:number;
+export interface ProcessPensionResponse {
+  processPensionStatusCode: number;
 }

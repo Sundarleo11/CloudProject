@@ -1,12 +1,12 @@
-export interface PensionerDetail{
-    aadharNumber:number,
-    name:String,
-    dateOfBirth:Date,
-    pan:String,
-    salaryEarned:number,
-    allowances:number,
-    pensionType:String,
-    bankName:String,
-    accountNumber:number,
-    bankType:String
+export interface PensionerDetail {
+  aadharNumber: number;
+  name: string;
+  dateOfBirth: Date;
+  pan: string;
+  salaryEarned: number;
+  allowances: number;
+  pensionType: string;
+  bankName: string;
+  accountNumber: number;
+  bankType: string;
 }

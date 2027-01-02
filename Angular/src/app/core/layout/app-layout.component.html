@@ -1,0 +1,35 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard">Pension Management System</a>
+
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/pensionerDetails" routerLinkActive="active">Pensioner Details</a>
+      <a routerLink="/pensionDisbursement" routerLinkActive="active">Pension Disbursement</a>
+      <a routerLink="/pensionDetail" routerLinkActive="active">Pension Detail</a>
+      <a routerLink="/processPension" routerLinkActive="active">Process Pension</a>
+      <a routerLink="/pensionerByAadhaar" routerLinkActive="active">Pensioner Details by Aadhaar</a>
+    </nav>
+
+    <div class="account-area">
+      <button
+        type="button"
+        class="account-toggle"
+        aria-haspopup="true"
+        [attr.aria-expanded]="menuOpen"
+        (click)="toggleMenu()">
+        <span class="avatar">{{ avatarInitial }}</span>
+        <span class="account-name">{{ username }}</span>
+        <span class="pi pi-chevron-down menu-caret" aria-hidden="true"></span>
+      </button>
+      <div class="account-menu" *ngIf="menuOpen">
+        <a routerLink="/profile" (click)="closeMenu()">Profile</a>
+        <button type="button" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

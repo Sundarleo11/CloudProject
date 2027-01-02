@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+  color: #344158;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td.empty-cell {
+  padding: 2rem 1rem;
+  color: #738096;
+  text-align: center;
+}
+
+:host ::ng-deep .p-paginator {
+  border: 0;
+  border-top: 1px solid #e6eaf0;
+}
+
+@media (max-width: 575.98px) {
+  :host ::ng-deep .p-paginator .p-paginator-current {
+    display: none;
+  }
+}

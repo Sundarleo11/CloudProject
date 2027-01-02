@@ -1,280 +1,362 @@
-# CloudProject
-
-Project Name: Pension-Management system.
-
-Project Overview: This project covers pensioner detail provision, calculate provision, initiate pension disbursement.
-
-
-| S.NO | Microservices                     | port num |
-|------|-----------------------------------|----------|
-| A    | Authorization Microservice        | 8000     |
-| B    | Pension disbursement Microservice | 7000     |
-| C    | Pensioner detail Microservice     | 6001     |
-| D    | Process Pension Microservice      | 5000     |
-| E    | Angular-Front End                 | 4200     |
-
-
-
-
-# Functionalities
-
-## A) Authorization Microservice
-
-Main Functionality---> To Generate the token and Validate the token.
-
-Step-1:Open Postman and follow the steps below:
-
-Step-2:Go to Url section and paste `http://localhost:8000/auth/api/authenticate`
-Method:POST
-
-Step-3: Body Section: `{ "userName":"sundar", "password":"sundar" }`
-
-Step-4: Click Send button,then a token will be generated.Copy the token.
-
-Step-5:Open New tab in postman.
-
-Step-6:Paste the Url  `http://localhost:8000/auth/api/authorize` Method:POST
-
-Step-7: Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-Step-8:Now check response section whether the token is valid or not.
-
-The boolean output 'true' indicates that the token is valid and 'false' indicates that the token is invalid.
-
-# B) Pension disbursement Microservice:
- Main Functionality--->
-####  a) Gets the pension amount along with pensioner aadhaar details. This internally gets the bank detail from the Pensioner detail Microservice.
-
-
-Checks if the bank service charge is credited along with the pension amount or not.
-
-If the data is correct, then success code is returned, else appropriate error code is returned
-
-#### b)This should be invoked from the ProcessPension microservice
-
-Step-1:Open Postman and follow the steps below:
-
-Step-2:Go to Url section and paste  `http://localhost:7000/disbursement/api/disbursePension` Method:POST
-
-Step-3: Body Section: `{ "aadharNumber":420559429029, "pensionAmount":24400.0, "bankCharge":550 }`
-
-Step-4:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-Step-5:Now check response section,
-
-i)If token is valid,bank type is Private and bank charge is 550 then a response of status code-10 will be returned otherwise 21 will be returned.
-
-ii)If token is valid,bank type is Public and bank charge is 500 then a response of status code-10 will be returned otherwise 21 will be returned.
-
-iii)If token is invalid then an exception will be thrown with a FORBIDDEN status.
-
-
-# C) Pensioner detail Microservice:
-Main Functionality-->
-
-a)Used to find all the pensioner details.
-
-b)Used to find details of a particular pensioner by Aadhar card number.
-
-a)To find all the pensioner details.
-
-Step-1:Open Postman and follow the steps below:
-
-Step-2:Go to Url section and paste `http://localhost:6001/pensioner/api/getAllPensioner` Method:GET
-
-Step-3:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-i)If token is valid,then all pensioner details will be returned.
-
-ii)If token is invalid then it will throw an exception.
-
-b)To find details of a particular pensioner by Aadhar card number.
-
-Step-1:Open Postman and follow the steps below
-
-Step-2:Go to Url section and paste `http://localhost:6001/pensioner/api/PensionerDetailByAadhaar/420559429029 {Here 420559429029 is the aadhar number}`
-Method:GET
-
-Step-3:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-i)If token is valid,and subsequently if Aadhar number is valid then it returns the pensioner details of that particular pensioner.
-
-ii)If token is valid and Aadhar number is invalid then it will throw Aadhar Not Found exception.
-
-iii)If token is invalid then an exception will be thrown.
-
-# D)Process Pension Microservice:
-Main Functionality
-
-a)Calculate Pension.
-
-b)Returning the Status Code for pension process.
-
-a)To Calculate Pension.
-
-Step-1:Open Postman and follow the steps below
-
-Step-2:Go to Url section and paste `http://localhost:5000/process/api/PensionDetail`
-Method:POST
-
-Step-3:Go to Body Section and add the below Json object.
-
-` { "aadharNumber":210034523767, "name":"kiriti", "dateOfBirth":"1998-07-15", "pan":"MBHER12436", "pensionType":"self" } `
-
-Step-4:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-Step-5:
-i)If token is valid and Pensioner details are also valid,then pension is calculated and 'PensionDetail' object will be returned.
-
-ii)If token is invalid then an exception will be thrown.
-
-b)For the Status Code Response.
-
-Step-1:Open Postman and follow the steps below
-
-Step-2:Go to Url section and paste `http://localhost:5000/process/api/ProcessPension`
-Method:POST
-
-Step-3: Go to Body Section and add the below Json object.
-`{ "aadharNumber":420559429029, "pensionAmount":24400.0, "bankCharge":500 }`
-
-Step-4:Go to Authorization Section: Select token type as Bearer ,next paste the token there.
-
-Step-5:Now check response section,
-
-i)If token is valid and entered details are also valid ,and for that user if bank type is Private and bank charge is 550 then a response of status code-10 will be returned otherwise 21 will be returned.
-
-ii)If token is valid and entered details are also valid ,and for that user if bank type is Public and bank charge is 500 then a response of status code-10 will be returned otherwise 21 will be returned.
-
-iii)If token is invalid then an exception will be thrown.<br>
-
-
-# Swagger Documents
-
-## 1.Authorization Microservice
-
-`http://localhost:8000/auth/v2/api-docs`
-
-`http://localhost:8000/auth/swagger-ui.html`
-
-# 2.Pension disbursement Microservice
-`http://localhost:7000/disbursement/v2/api-docs`
-
-`http://localhost:7000/disbursement/swagger-ui.html`
-
-# 3.Pensioner detail Microservice
-`http://localhost:6001/pensioner/v2/api-docs`
-
-`http://localhost:6001/pensioner/swagger-ui.html`
-
-# 4.Process Pension Microservice
-`http://localhost:5000/process/v2/api-docs`
-
-`http://localhost:5000/process/swagger-ui.html`<br>
-
-
-
-# Database URLS H2-console
-## 1.Authorization-Microservice
-`http://localhost:8000/auth/h2-console`
-
-## 2.PensionerDetail-Microservice
-`http://localhost:6001/pensioner/db/`
-
-
-AWS + DevOps
-============
-
-Amazon ECS clusters
-===================
-An Amazon ECS cluster is a logical grouping of tasks or services. 
-Your tasks and services are run on infrastructure that is registered to a cluster.
-
-
-
-Amazon ECR
-==========
-
-Amazon Elastic Container Registry (Amazon ECR) is an AWS managed container image registry service that is secure, scalable, 
-and reliable. Amazon ECR supports private repositories with resource-based permissions using AWS IAM.
-
-1.pms-XXXX-auth-rep
-
-2.pms-XXXX-pensiondisbursement
-
-3.pms-XXXX-pensionerdetail
-
-4.pms-penstion-pro-rep
-
-
-Task definition
-===============
-
-A task definition is required to run Docker containers in Amazon ECS. 
-
-The following are some of the parameters you can specify in a task definition: The Docker image to use with each container in your task. 
-How much CPU and memory to use with each task or each container within a task.
-
-1.pms-XXXX-auth-TD
-
-2.pms-XXXX-pensiondisbursement-TD
-
-3.pms-XXXX-pensionerdetail-TD
-
-4.pms-XXXX-penstion-pro-rep-TD
-
-Container Name
-=================
-
-1.pms-XXXX-pensiondisbursement-CTN
-
-2.pms-XXXX-pensionerdetail-CNT
-
-3.pms-penstionman-rep-CNT
-
-4.pms-XXXX-penstion-pro-rep-CNT <br>
-<br>
-
-
-Target-group
-===========
-A target group tells a load balancer where to direct traffic to: EC2 instances, fixed IP addresses; amongst others. 
-When creating a load balancer, you create one or more listeners and configure listener rules to direct the traffic to one target group
-
-1.pms-auth-Target
-
-2.XXXX-pensiondisbursement-TG
-
-3.pms-XXXX-pensionerdetail-TG
-
-4.pms-XXXX-penstion-pro-rep-TG
-
-
-Load-balance
-============
-
-1.pms-prod-auth-lb
-
-2.XXXX-pensiondisbursement-lb
-
-3.XXXX-pensionerdetail-lb
-
-4.pms-XXXX-penstion-pro-rep-lb
-
-
-Amazon Elastic Container Service 
-================================
-Amazon Elastic Container Service (Amazon ECS) is a fully managed container orchestration service that provides the most secure, 
-reliable and scalable way to run containerized applications.
-
-1.auth-service
-
-2.pms-XXXX-pensiondisbursement-service
-
-3.pms-XXXX-pensionerdetail-service
-
-4.pms-XXXX-penstion-pro-rep-service
-
-Deployment AWS+DevOps 
-
-`https://docs.google.com/document/d/1CeuZeekid5w8l9cuR4BxZZttabSmTSBF/edit?usp=sharing&ouid=116235969270034461644&rtpof=true&sd=true`
+# Pension Management System
+
+A cloud-ready pension management application built with an Angular frontend
+and Spring Boot microservices.
+
+## System Overview
+
+| Component | Application name | Port |
+|---|---|---:|
+| API Gateway + Eureka Registry | `API-GATEWAY` | 8155 |
+| Authorization | `AUTHORIZATION-SERVICE` | 8000 |
+| Pensioner Detail | `PENSIONER-DETAIL-SERVICE` | 6001 |
+| Process Pension | `PROCESS-PENSION-SERVICE` | 5000 |
+| Pension Disbursement | `PENSION-DISBURSEMENT-SERVICE` | 7000 |
+| Angular Frontend | - | 4200 |
+
+## Component READMEs
+
+- [API Gateway](API-Gateway-Microservice/README.md)
+- [Authorization](Authorization-Microservice/README.md)
+- [Pensioner Detail](PensionerDetail-Microservice/README.md)
+- [Process Pension](ProcessPension-Microservice/README.md)
+- [Pension Disbursement](PensionDisbursement-Microservice/README.md)
+- [Angular Frontend](Angular/README.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Angular Frontend<br/>:4200"]
+
+    subgraph GatewayLayer["Gateway and Registry"]
+        Gateway["Spring Cloud Gateway"]
+        Eureka["Eureka Registry"]
+    end
+
+    Browser -->|HTTP| Gateway
+
+    Gateway -->|login, health, or token validation| Auth["Authorization<br/>:8000"]
+    Gateway -->|valid token: /pensioner/**| Detail["Pensioner Detail<br/>:6001"]
+    Gateway -->|valid token: /process/**| Process["Process Pension<br/>:5000"]
+    Gateway -->|valid token: /disbursement/**| Disburse["Pension Disbursement<br/>:7000"]
+
+    Gateway -->|resolve service instances| Eureka
+    Auth --> Eureka
+    Detail --> Eureka
+    Process --> Eureka
+    Disburse --> Eureka
+
+    Process -->|Feign| Auth
+    Process -->|Feign| Detail
+    Process -->|Feign| Disburse
+    Disburse -->|Feign| Auth
+    Disburse -->|Feign| Detail
+    Detail -->|Feign| Auth
+```
+
+## Authentication and Request Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Angular
+    participant Gateway as API Gateway
+    participant Eureka
+    participant Auth as Authorization Service
+    participant Service as Requested Microservice
+
+    User->>Angular: Submit login credentials
+    Angular->>Gateway: POST /auth/api/authenticate
+    Gateway->>Auth: Forward login (public route)
+    Auth-->>Gateway: JWT
+    Gateway-->>Angular: JWT
+
+    User->>Angular: Request protected data
+    Angular->>Gateway: API request with Bearer JWT
+    alt Missing or malformed Bearer token
+        Gateway-->>Angular: 401 Unauthorized
+    else Bearer token present
+        Gateway->>Eureka: Resolve AUTHORIZATION-SERVICE
+        Eureka-->>Gateway: Authorization service instance
+        Gateway->>Auth: POST /api/authorize with JWT
+        Auth-->>Gateway: true or false
+        alt Token is valid
+            Gateway->>Eureka: Resolve the requested service
+            Eureka-->>Gateway: Requested service instance
+            Gateway->>Service: Forward original request
+            Service-->>Gateway: Service response
+            Gateway-->>Angular: Service response
+            Angular-->>User: Display result
+        else Token is invalid
+            Gateway-->>Angular: 401 Unauthorized
+        else Authorization is unavailable
+            Gateway-->>Angular: 503 Service Unavailable
+        end
+    end
+```
+
+The backend services register with Eureka and communicate through
+Eureka-discovered Feign or gateway load-balanced routes.
+
+For protected API routes, the API Gateway sends the incoming Bearer token to
+the Authorization service's `/api/authorize` endpoint before forwarding the
+request. A valid token is routed to its matching microservice; a missing or
+invalid token is rejected with HTTP 401, and an unavailable Authorization
+service fails closed with HTTP 503. Login and health-check routes remain
+public, `OPTIONS` preflight is allowed, and the verifier endpoint is not exposed
+through the public gateway route.
+
+## Service Communication
+
+```mermaid
+flowchart LR
+    Angular["Angular<br/>:4200"]
+    Gateway["API Gateway<br/>:8155"]
+    Eureka["Eureka Registry<br/>:8155"]
+    Auth["Authorization<br/>:8000"]
+    Detail["Pensioner Detail<br/>:6001"]
+    Process["Process Pension<br/>:5000"]
+    Disburse["Pension Disbursement<br/>:7000"]
+
+    Angular -->|HTTP| Gateway
+    Gateway -->|login/health; validate protected API token| Auth
+    Gateway -->|valid token: /pensioner/**| Detail
+    Gateway -->|valid token: /process/**| Process
+    Gateway -->|valid token: /disbursement/**| Disburse
+
+    Gateway -->|discover service instances| Eureka
+    Auth --> Eureka
+    Detail --> Eureka
+    Process --> Eureka
+    Disburse --> Eureka
+
+    Process -->|Feign| Auth
+    Process -->|Feign| Detail
+    Process -->|Feign| Disburse
+    Detail -->|Feign| Auth
+    Disburse -->|Feign| Auth
+    Disburse -->|Feign| Detail
+```
+
+The Authorization check above applies to requests entering through the API
+Gateway. Feign calls between backend services go directly through Eureka and do
+not pass through the gateway filter; secure those separately if they also need
+per-call authorization.
+
+## Run Locally
+
+### 1. Start the gateway and registry
+
+```powershell
+cd API-Gateway-Microservice
+mvn spring-boot:run
+```
+
+### 2. Start the backend services
+
+Run each command in a separate terminal:
+
+```powershell
+cd Authorization-Microservice
+mvn spring-boot:run
+```
+
+```powershell
+cd PensionerDetail-Microservice
+mvn spring-boot:run
+```
+
+```powershell
+cd ProcessPension-Microservice
+mvn spring-boot:run
+```
+
+```powershell
+cd PensionDisbursement-Microservice
+mvn spring-boot:run
+```
+
+### 3. Start Angular
+
+```powershell
+cd Angular
+npm install
+npm start
+```
+
+Open:
+
+- Frontend: `http://localhost:4200`
+- Gateway and Eureka dashboard: `http://localhost:8155/`
+- Eureka registry API: `http://localhost:8155/eureka/apps`
+
+## Public API Routes
+
+| Public path | Eureka target |
+|---|---|
+| `/auth/**` | `AUTHORIZATION-SERVICE` |
+| `/pensioner/**` | `PENSIONER-DETAIL-SERVICE` |
+| `/process/**` | `PROCESS-PENSION-SERVICE` |
+| `/disbursement/**` | `PENSION-DISBURSEMENT-SERVICE` |
+
+## Docker
+
+Before starting the full application, create a local environment file and set
+a random JWT signing key:
+
+```powershell
+Copy-Item .env.example .env
+$bytes = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+Put the generated value in `.env` as `JWT_SECRET`. The `.env` file is ignored
+by Git. Database URL, username, and password variables are also read from this
+file; the provided H2 defaults are for local development only.
+
+Build and start the full application from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open the frontend at `http://localhost:4200` and the gateway/Eureka dashboard at
+`http://localhost:8155/`. Stop the containers with `Ctrl+C`, then run
+`docker compose down`.
+
+The backend services communicate on the Compose network and are accessed
+through the gateway. The H2 databases are in-memory and reset when their
+containers restart.
+
+## AWS dev deployment
+
+The CloudFormation development stack and GitHub Actions setup are documented
+in [infra/README.md](infra/README.md). The stack deploys the Angular bundle to
+private S3 behind CloudFront and the five backend services to ECS/Fargate. It
+does not use Route 53: use the CloudFront-provided domain for the frontend.
+
+```mermaid
+flowchart LR
+    Browser["Browser"]
+    CF["CloudFront<br/>default *.cloudfront.net domain"]
+    S3["Private S3 bucket<br/>Angular static files"]
+    NLB["Public NLB<br/>TCP :80"]
+    Gateway["ECS Fargate<br/>API Gateway :8155<br/>health :8156"]
+    Discovery["Private Cloud Map DNS<br/>api-gateway.dev.local<br/>Eureka registry"]
+    Auth["ECS Fargate<br/>Authorization :8000<br/>H2 in-memory"]
+    Detail["ECS Fargate<br/>Pensioner Detail :6001<br/>H2 in-memory"]
+    Process["ECS Fargate<br/>Process Pension :5000"]
+    Disbursement["ECS Fargate<br/>Pension Disbursement :7000"]
+    Secret["Secrets Manager<br/>JWT signing key"]
+    ECR["ECR<br/>5 backend images"]
+    Actions["GitHub Actions<br/>OIDC"]
+    CFN["CloudFormation<br/>dev-stack.yaml"]
+    Logs["CloudWatch Logs"]
+
+    Browser --> CF
+    CF -->|"default behavior"| S3
+    CF -->|"/auth/*, /pensioner/*,<br/>/process/*, /disbursement/*"| NLB
+    NLB -->|"TCP :80 → gateway :8155"| Gateway
+    Gateway -->|"login/health + token check for protected calls"| Auth
+    Gateway -->|"valid token: /pensioner/**"| Detail
+    Gateway -->|"valid token: /process/**"| Process
+    Gateway -->|"valid token: /disbursement/**"| Disbursement
+    Gateway -.->|"ECS Cloud Map registration"| Discovery
+    Auth -->|"Eureka client via api-gateway.dev.local"| Gateway
+    Detail -->|"Eureka client via api-gateway.dev.local"| Gateway
+    Process -->|"Eureka client via api-gateway.dev.local"| Gateway
+    Disbursement -->|"Eureka client via api-gateway.dev.local"| Gateway
+    Secret -->|"JWT_SECRET"| Auth
+    Gateway --> Logs
+    Auth --> Logs
+    Detail --> Logs
+    Process --> Logs
+    Disbursement --> Logs
+    Actions -->|"build and push"| ECR
+    Actions -->|"deploy stack"| CFN
+    Actions -->|"publish Angular + invalidate"| S3
+    Actions -->|"invalidate"| CF
+```
+
+The NLB is not path-aware: CloudFront selects the API behavior, and the NLB
+forwards those requests to the API Gateway. For protected paths, the gateway
+validates the token with Authorization before routing to the matching backend.
+Backend tasks run in private subnets; only the NLB is reachable from CloudFront.
+
+## Monitoring
+
+The Docker Compose stack includes Prometheus and Grafana. To test it locally:
+
+1. Start Docker Desktop, then run this from the repository root:
+
+    ```powershell
+    docker compose up --build -d
+    ```
+
+2. Confirm the containers are running:
+
+    ```powershell
+    docker compose ps
+    ```
+
+3. Open Prometheus targets at `http://localhost:9090/targets`. All five Spring
+    service targets should show `UP`.
+
+4. Open Prometheus at `http://localhost:9090` and run the query `up`. Each
+    target should return `1`. Try `jvm_memory_used_bytes` to see JVM metrics.
+
+5. Open Grafana at `http://localhost:3000`. On a fresh local setup, sign in
+    with username `admin` and password `admin`.
+
+6. In Grafana, open **Explore**, choose the **Prometheus** data source, and run
+    `up` or `http_server_requests_seconds_count`.
+
+7. Generate a sample request, then check the metrics again:
+
+    ```powershell
+    Invoke-WebRequest http://localhost:8155/auth/api/health-check
+    ```
+
+Metrics are scraped every 15 seconds, and Grafana's Prometheus datasource is
+provisioned automatically. Stop the stack with `docker compose down`.
+
+Set `GRAFANA_ADMIN_PASSWORD` in the environment before startup to replace the
+local default. Actuator metrics endpoints are available to Prometheus on the
+internal Compose network; the gateway uses a separate, unpublished management
+port.
+
+## Production Improvements
+
+- Replace the local H2 databases with managed production databases and rotate
+    credentials through a secrets manager.
+- Replace in-memory H2 databases with a managed relational database.
+- Secure Eureka and expose it only inside a private network.
+- Secure the monitoring UI and rotate the default local Grafana password.
+- Harden the Docker Compose setup for production deployments.
+- Add CI/CD for Maven and Angular builds.
+
+## Logging
+
+All five backend modules write to project-specific folders under the
+repository-level `z_logs/` directory:
+
+```text
+z_logs/
+|-- API-Gateway-Microservice/
+|-- Authorization-Microservice/
+|-- PensionDisbursement-Microservice/
+|-- PensionerDetail-Microservice/
+`-- ProcessPension-Microservice/
+```
+
+Each log file starts with its service name:
+
+- `<ServiceName>-activity-YYYY-MM-DD.0.log`
+- `<ServiceName>-error-YYYY-MM-DD.0.log`
+
+Console logs use green for INFO, yellow for WARN, red for ERROR, cyan for
+DEBUG, and blue for TRACE. ANSI rendering depends on the IDE console setting
+and may differ in a non-ANSI terminal.

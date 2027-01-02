@@ -3,7 +3,6 @@ package com.pension.disbursement.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -17,10 +16,8 @@ import com.pension.disbursement.model.ProcessPensionInput;
 import com.pension.disbursement.model.ProcessPensionResponse;
 import com.pension.disbursement.service.PensionDisbursementServiceImpl;
 
-import io.swagger.annotations.ApiOperation;
 
 
-@CrossOrigin
 @RestController
 @RequestMapping(value = "/api")
 public class PensionDisbursementController {
@@ -32,7 +29,6 @@ public class PensionDisbursementController {
 	private AuthorisingClient authorisingClient;
 	
 	@PostMapping("/disbursePension")
-	@ApiOperation(notes = "Returns the Process Pension Responce code", value = "Find Process Responce Code")
 	public ProcessPensionResponse getResponse(
 			@RequestHeader(value = "Authorization", required = true) String requestTokenHeader,
 			@RequestBody ProcessPensionInput processpensionInput) throws AuthorizationException, AadharNumberNotFound

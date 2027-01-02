@@ -1,21 +1,50 @@
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (890005635647,'pavi','1996-01-07','SBIOC34253',89000,7000,'self','Indian Bank',3696453455,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (765647365647,'Viky','1998-10-13','ABTOC34253',60000,9000,'self','Indian Bank',3696434565,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (345423876757,'Abi','1998-01-21','DFMYE14759',54000,2000,'self','HDFC',6749563835,'private');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (420559429029,'Parthik','1999-12-03','BSDPS1495K',29000,1200,'self','SBI',9029486523,'private');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (656756476757,'Shubham','1999-11-28','PCASD1234Q',27000,10000,'family','ICICI',8130234567,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (566456785634,'kumar','1999-09-21','PCQAZ1285Q',30000,12000,'family','SBI',7296235677,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (432567345637,'karthi','1998-01-24','DSPDZ1287G',40000,12002,'family','SBI',9366235677,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (213456765765,'siva','1998-12-05','ABDFM67983',55000,2000,'family','ICICI',4370656756,'private');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (410023455765,'somou','1999-05-22','SHTOC34253',65000,8000,'family','HDFC',1197456756,'public');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (875647376767,'shri','1999-04-23','UYTO109874',26000,1000,'self','HSBC',7987653423,'private');
-
-insert into pensioner (aadhar, name, dob, pan,salary,allowances,pension,bank,accnumber,banktype) values (210034523767,'kiriti','1998-07-15','MBHER12436',29500,1100,'self','HDFC',7217653423,'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780011, 'Arun Kumar', '1950-01-01', 'ADBPK1000A', 30000, 3600, 'self', 'SBI', 500100287109, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780012, 'Bhavani Raman', '1957-06-12', 'BJJPR1137D', 33700, 4000, 'self', 'Indian Bank', 500100295028, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780013, 'Chandran Pillai', '1964-11-23', 'CPRPP1274G', 37400, 4500, 'family', 'Canara Bank', 500100302947, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780014, 'Deepa Nair', '1954-04-06', 'DUYPN1411K', 41100, 4900, 'self', 'HDFC', 500100310866, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780015, 'Elango Mani', '1961-09-17', 'EZFPM1548N', 44800, 5400, 'self', 'ICICI', 500100318785, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780016, 'Farida Khan', '1951-02-28', 'FENPK1685R', 48500, 5800, 'family', 'Axis Bank', 500100326704, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780017, 'Ganesan Murugan', '1958-07-11', 'GKVPM1822U', 52200, 6300, 'self', 'SBI', 500100334623, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780018, 'Hema Srinivasan', '1965-12-22', 'HQCPS1959X', 55900, 6700, 'self', 'Indian Bank', 500100342542, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780019, 'Ibrahim Sheriff', '1955-05-05', 'JVKPS2096A', 59600, 7200, 'family', 'Canara Bank', 500100350461, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780020, 'Jayanthi Rajan', '1962-10-16', 'KASPR2233D', 63300, 7600, 'self', 'HDFC', 500100358380, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780021, 'Kannan Subramani', '1952-03-27', 'LFZPS2370G', 67000, 8000, 'self', 'ICICI', 500100366299, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780022, 'Latha Krishnan', '1959-08-10', 'MLGPK2507K', 70700, 8500, 'family', 'Axis Bank', 500100374218, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780023, 'Mohan Das', '1966-01-21', 'NRPPD2644N', 74400, 8900, 'self', 'SBI', 500100382137, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780024, 'Nirmala Devi', '1956-06-04', 'PWWPD2781R', 78100, 9400, 'self', 'Indian Bank', 500100390056, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780025, 'Om Prakash', '1963-11-15', 'QBDPP2918U', 81800, 9800, 'family', 'Canara Bank', 500100397975, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780026, 'Padma Priya', '1953-04-26', 'RGLPP3055X', 85500, 10300, 'self', 'HDFC', 500100405894, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780027, 'Rajendran Selvam', '1960-09-09', 'SMTPS3192A', 89200, 10700, 'self', 'ICICI', 500100413813, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780028, 'Saraswathi Ammal', '1950-02-20', 'TSAPA3329D', 92900, 11100, 'family', 'Axis Bank', 500100421732, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780029, 'Thomas George', '1957-07-03', 'UXHPG3466G', 96600, 11600, 'self', 'SBI', 500100429651, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780030, 'Uma Maheswari', '1964-12-14', 'VCQPM3603K', 32300, 3900, 'self', 'Indian Bank', 500100437570, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780031, 'Vijaya Lakshmi', '1954-05-25', 'WHXPL3740N', 36000, 4300, 'family', 'Canara Bank', 500100445489, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780032, 'Wilson David', '1961-10-08', 'XNEPD3877R', 39700, 4800, 'self', 'HDFC', 500100453408, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780033, 'Anand Rao', '1951-03-19', 'YTMPR4014U', 43400, 5200, 'self', 'ICICI', 500100461327, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780034, 'Bharathi Kannan', '1958-08-02', 'ZYUPK4151X', 47100, 5700, 'family', 'Axis Bank', 500100469246, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780035, 'Dinesh Sharma', '1965-01-13', 'ADBPS4288A', 50800, 6100, 'self', 'SBI', 500100477165, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780036, 'Geetha Rani', '1955-06-24', 'BJJPR4425D', 54500, 6500, 'self', 'Indian Bank', 500100485084, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780037, 'Harish Reddy', '1962-11-07', 'CPRPR4562G', 58200, 7000, 'family', 'Canara Bank', 500100493003, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780038, 'Indira Menon', '1952-04-18', 'DUYPM4699K', 61900, 7400, 'self', 'HDFC', 500100500922, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780039, 'Jagan Mohan', '1959-09-01', 'EZFPM4836N', 65600, 7900, 'self', 'ICICI', 500100508841, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780040, 'Kamala Bai', '1966-02-12', 'FENPB4973R', 69300, 8300, 'family', 'Axis Bank', 500100516760, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780041, 'Loganathan Perumal', '1956-07-23', 'GKVPP5110U', 73000, 8800, 'self', 'SBI', 500100524679, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780042, 'Malathi Sundar', '1963-12-06', 'HQCPS5247X', 76700, 9200, 'self', 'Indian Bank', 500100532598, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780043, 'Natarajan Iyer', '1953-05-17', 'JVKPI5384A', 80400, 9600, 'family', 'Canara Bank', 500100540517, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780044, 'Parvathi Shankar', '1960-10-28', 'KASPS5521D', 84100, 10100, 'self', 'HDFC', 500100548436, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780045, 'Ravi Chandran', '1950-03-11', 'LFZPC5658G', 87800, 10500, 'self', 'ICICI', 500100556355, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780046, 'Shanthi Gopal', '1957-08-22', 'MLGPG5795K', 91500, 11000, 'family', 'Axis Bank', 500100564274, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780047, 'Selvi Arumugam', '1964-01-05', 'NRPPA5932N', 95200, 11400, 'self', 'SBI', 500100572193, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780048, 'Murali Dharan', '1954-06-16', 'PWWPD6069R', 30900, 3700, 'self', 'Indian Bank', 500100580112, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780049, 'Revathi Balan', '1961-11-27', 'QBDPB6206U', 34600, 4200, 'family', 'Canara Bank', 500100588031, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780050, 'Sekar Raja', '1951-04-10', 'RGLPR6343X', 38300, 4600, 'self', 'HDFC', 500100595950, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780051, 'Kalyani Venkat', '1958-09-21', 'SMTPV6480A', 42000, 5000, 'self', 'ICICI', 500100603869, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780052, 'Prakash Joshi', '1965-02-04', 'TSAPJ6617D', 45700, 5500, 'family', 'Axis Bank', 500100611788, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780053, 'Sundari Mohan', '1955-07-15', 'UXHPM6754G', 49400, 5900, 'self', 'SBI', 500100619707, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780054, 'Ashok Verma', '1962-12-26', 'VCQPV6891K', 53100, 6400, 'self', 'Indian Bank', 500100627626, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780055, 'Rukmani Devan', '1952-05-09', 'WHXPD7028N', 56800, 6800, 'family', 'Canara Bank', 500100635545, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780056, 'Balaji Naidu', '1959-10-20', 'XNEPN7165R', 60500, 7300, 'self', 'HDFC', 500100643464, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780057, 'Vasantha Kumari', '1966-03-03', 'YTMPK7302U', 64200, 7700, 'self', 'ICICI', 500100651383, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780058, 'Imran Pasha', '1956-08-14', 'ZYUPP7439X', 67900, 8100, 'family', 'Axis Bank', 500100659302, 'private');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780059, 'Grace Mathew', '1963-01-25', 'ADBPM7576A', 71600, 8600, 'self', 'SBI', 500100667221, 'public');
+INSERT INTO pensioner (aadhar, name, dob, pan, salary, allowances, pension, bank, accnumber, banktype) VALUES (123456780060, 'Narayanan Kutty', '1953-06-08', 'BJJPK7713D', 75300, 9000, 'self', 'Indian Bank', 500100675140, 'public');
