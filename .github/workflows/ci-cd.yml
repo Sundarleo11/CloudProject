@@ -1,0 +1,216 @@
+name: CI and deploy dev
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Test and validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Test backend modules
+        run: |
+          set -e
+          for module in \
+            API-Gateway-Microservice \
+            Authorization-Microservice \
+            PensionerDetail-Microservice \
+            ProcessPension-Microservice \
+            PensionDisbursement-Microservice
+          do
+            mvn -B -f "$module/pom.xml" test
+          done
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Angular/package-lock.json
+
+      - name: Test and build Angular
+        working-directory: Angular
+        run: |
+          npm ci
+          npm test -- --watch=false --browsers=ChromeHeadless
+          npm run build -- --configuration production
+
+      - name: Install cfn-lint
+        run: python -m pip install cfn-lint
+
+      - name: Lint CloudFormation
+        run: cfn-lint infra/cloudformation/dev-stack.yaml
+
+      - name: Build backend container images
+        run: |
+          docker build -f API-Gateway-Microservice/Dockerfile .
+          docker build -f Authorization-Microservice/Dockerfile .
+          docker build -f PensionerDetail-Microservice/Dockerfile .
+          docker build -f ProcessPension-Microservice/Dockerfile .
+          docker build -f PensionDisbursement-Microservice/Dockerfile .
+
+  deploy-dev:
+    name: Deploy dev
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      CLOUDFRONT_ORIGIN_PREFIX_LIST_ID: ${{ vars.CLOUDFRONT_ORIGIN_PREFIX_LIST_ID }}
+      STACK_NAME: pms-dev
+      IMAGE_TAG: ${{ github.sha }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check required GitHub variables
+        run: |
+          test -n "$AWS_REGION" || { echo "Set the AWS_REGION variable in the dev environment."; exit 1; }
+          test -n "$AWS_ROLE_ARN" || { echo "Set the AWS_ROLE_ARN variable in the dev environment."; exit 1; }
+          test -n "$CLOUDFRONT_ORIGIN_PREFIX_LIST_ID" || { echo "Set the CLOUDFRONT_ORIGIN_PREFIX_LIST_ID variable in the dev environment."; exit 1; }
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: GitHubActionsDevDeploy
+
+      - name: Create base infrastructure on first deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          error_file="$(mktemp)"
+          if aws cloudformation describe-stacks --stack-name "$STACK_NAME" >/dev/null 2>"$error_file"; then
+            echo "CloudFormation stack already exists."
+          elif grep -Fq "does not exist" "$error_file"; then
+            aws cloudformation deploy \
+              --template-file infra/cloudformation/dev-stack.yaml \
+              --stack-name "$STACK_NAME" \
+              --capabilities CAPABILITY_NAMED_IAM \
+              --no-fail-on-empty-changeset \
+              --parameter-overrides \
+                EnvironmentName=dev \
+                CloudFrontOriginPrefixListId="$CLOUDFRONT_ORIGIN_PREFIX_LIST_ID" \
+                DeployServices=false
+          else
+            cat "$error_file"
+            rm -f "$error_file"
+            exit 1
+          fi
+          rm -f "$error_file"
+
+      - name: Log in to ECR
+        run: |
+          aws ecr get-login-password --region "$AWS_REGION" |
+            docker login --username AWS --password-stdin \
+              "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+
+      - name: Build and push backend images
+        shell: bash
+        run: |
+          set -euo pipefail
+          get_output() {
+            aws cloudformation describe-stacks \
+              --stack-name "$STACK_NAME" \
+              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue | [0]" \
+              --output text
+          }
+          docker build -f API-Gateway-Microservice/Dockerfile \
+            -t "$(get_output ApiGatewayRepositoryUri):$IMAGE_TAG" .
+          docker build -f Authorization-Microservice/Dockerfile \
+            -t "$(get_output AuthorizationRepositoryUri):$IMAGE_TAG" .
+          docker build -f PensionerDetail-Microservice/Dockerfile \
+            -t "$(get_output PensionerDetailRepositoryUri):$IMAGE_TAG" .
+          docker build -f ProcessPension-Microservice/Dockerfile \
+            -t "$(get_output ProcessPensionRepositoryUri):$IMAGE_TAG" .
+          docker build -f PensionDisbursement-Microservice/Dockerfile \
+            -t "$(get_output PensionDisbursementRepositoryUri):$IMAGE_TAG" .
+
+          docker push "$(get_output ApiGatewayRepositoryUri):$IMAGE_TAG"
+          docker push "$(get_output AuthorizationRepositoryUri):$IMAGE_TAG"
+          docker push "$(get_output PensionerDetailRepositoryUri):$IMAGE_TAG"
+          docker push "$(get_output ProcessPensionRepositoryUri):$IMAGE_TAG"
+          docker push "$(get_output PensionDisbursementRepositoryUri):$IMAGE_TAG"
+
+      - name: Deploy ECS services
+        run: |
+          aws cloudformation deploy \
+            --template-file infra/cloudformation/dev-stack.yaml \
+            --stack-name "$STACK_NAME" \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              EnvironmentName=dev \
+              CloudFrontOriginPrefixListId="$CLOUDFRONT_ORIGIN_PREFIX_LIST_ID" \
+              DeployServices=true \
+              DesiredCount=1 \
+              ImageTag="$IMAGE_TAG"
+
+      - name: Publish Angular to S3 and invalidate CloudFront
+        working-directory: Angular
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build -- --configuration production
+          bucket="$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='FrontendBucketName'].OutputValue | [0]" \
+            --output text)"
+          distribution="$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue | [0]" \
+            --output text)"
+          aws s3 sync dist/policy-app/browser "s3://$bucket" \
+            --delete \
+            --exclude index.html \
+            --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/policy-app/browser/index.html "s3://$bucket/index.html" \
+            --content-type text/html \
+            --cache-control "no-cache,no-store,must-revalidate"
+          aws cloudfront create-invalidation \
+            --distribution-id "$distribution" \
+            --paths "/*"
+
+      - name: Smoke test public API through CloudFront
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontUrl'].OutputValue | [0]" \
+            --output text)"
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent "$url/auth/api/health-check" >/dev/null; then
+              echo "API health check passed."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "API health check did not succeed through CloudFront."
+          exit 1

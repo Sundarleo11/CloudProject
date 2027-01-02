@@ -1,0 +1,925 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Dev environment for the pension management monorepo.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedPattern: "^[a-z0-9-]+$"
+    Description: Short environment label used for private service discovery.
+  CloudFrontOriginPrefixListId:
+    Type: String
+    AllowedPattern: "^pl-[0-9a-f]+$"
+    Description: Regional AWS-managed CloudFront origin-facing prefix list ID.
+  DeployServices:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Set true after the first stack deployment and after images exist in ECR.
+  ImageTag:
+    Type: String
+    Default: bootstrap
+    AllowedPattern: "^[a-zA-Z0-9._-]{1,128}$"
+  DesiredCount:
+    Type: Number
+    Default: 1
+    AllowedValues: [0, 1, 2]
+Conditions:
+  CreateAppServices: !Equals [!Ref DeployServices, "true"]
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.30.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-vpc"
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  VpcGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      CidrBlock: 10.30.0.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-public-a"
+
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      CidrBlock: 10.30.1.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-public-b"
+
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      CidrBlock: 10.30.10.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-a"
+
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      CidrBlock: 10.30.11.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-private-b"
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  PublicDefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: VpcGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnetARouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetA
+      RouteTableId: !Ref PublicRouteTable
+
+  PublicSubnetBRouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnetB
+      RouteTableId: !Ref PublicRouteTable
+
+  NatAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    DependsOn: VpcGatewayAttachment
+    Properties:
+      AllocationId: !GetAtt NatAddress.AllocationId
+      SubnetId: !Ref PublicSubnetA
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-nat"
+
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  PrivateDefaultRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref PrivateRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGateway
+
+  PrivateSubnetARouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateSubnetA
+      RouteTableId: !Ref PrivateRouteTable
+
+  PrivateSubnetBRouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PrivateSubnetB
+      RouteTableId: !Ref PrivateRouteTable
+
+  NlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow CloudFront origin-facing addresses to reach the NLB.
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontOriginPrefixListId
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  EcsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow NLB health/API traffic and private service-to-service traffic.
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8155
+          ToPort: 8155
+          SourceSecurityGroupId: !Ref NlbSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 8156
+          ToPort: 8156
+          SourceSecurityGroupId: !Ref NlbSecurityGroup
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  EcsSelfIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !Ref EcsSecurityGroup
+      IpProtocol: tcp
+      FromPort: 5000
+      ToPort: 8155
+      SourceSecurityGroupId: !Ref EcsSecurityGroup
+
+  NetworkLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Scheme: internet-facing
+      Type: network
+      Subnets:
+        - !Ref PublicSubnetA
+        - !Ref PublicSubnetB
+      SecurityGroups:
+        - !Ref NlbSecurityGroup
+      Tags:
+        - Key: Name
+          Value: !Sub "${AWS::StackName}-nlb"
+
+  GatewayTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      VpcId: !Ref Vpc
+      TargetType: ip
+      Protocol: TCP
+      Port: 8155
+      HealthCheckEnabled: true
+      HealthCheckProtocol: HTTP
+      HealthCheckPort: "8156"
+      HealthCheckPath: /actuator/health
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher:
+        HttpCode: "200"
+
+  HttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref NetworkLoadBalancer
+      Port: 80
+      Protocol: TCP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref GatewayTargetGroup
+
+  EcsCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub "${AWS::StackName}-cluster"
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  PrivateNamespace:
+    Type: AWS::ServiceDiscovery::PrivateDnsNamespace
+    Properties:
+      Name: !Sub "${EnvironmentName}.local"
+      Vpc: !Ref Vpc
+      Description: Private DNS namespace for ECS service discovery.
+
+  JwtSigningSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub "${AWS::StackName}/jwt-signing-key"
+      Description: Signing key consumed by the Authorization service.
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  EcsTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${AWS::StackName}-ecs-task-execution"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadJwtSigningSecret
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref JwtSigningSecret
+
+  ApiGatewayRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub "${AWS::StackName}/api-gateway"
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the ten most recent tagged images","selection":{"tagStatus":"tagged","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}
+
+  AuthorizationRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub "${AWS::StackName}/authorization"
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the ten most recent tagged images","selection":{"tagStatus":"tagged","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}
+
+  PensionerDetailRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub "${AWS::StackName}/pensioner-detail"
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the ten most recent tagged images","selection":{"tagStatus":"tagged","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}
+
+  ProcessPensionRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub "${AWS::StackName}/process-pension"
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the ten most recent tagged images","selection":{"tagStatus":"tagged","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}
+
+  PensionDisbursementRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub "${AWS::StackName}/pension-disbursement"
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"Keep the ten most recent tagged images","selection":{"tagStatus":"tagged","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+
+  FrontendOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-frontend-oac"
+        Description: CloudFront access to the private frontend bucket.
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SpaRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub "${AWS::StackName}-spa-rewrite"
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Rewrite Angular client-side routes to index.html.
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+          if (uri === '/' || lastSegment.indexOf('.') === -1) {
+            request.uri = '/index.html';
+          }
+          return request;
+        }
+
+  ApiCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-api-no-cache"
+        Comment: Forward API inputs without caching dynamic responses.
+        DefaultTTL: 0
+        MinTTL: 0
+        MaxTTL: 0
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: whitelist
+            Headers:
+              - Accept
+              - Authorization
+              - Content-Type
+              - Origin
+              - X-Requested-With
+          CookiesConfig:
+            CookieBehavior: all
+          QueryStringsConfig:
+            QueryStringBehavior: all
+
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub "${AWS::StackName} Angular and API distribution"
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Origins:
+          - Id: frontend-s3
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FrontendOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: backend-nlb
+            DomainName: !GetAtt NetworkLoadBalancer.DNSName
+            CustomOriginConfig:
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginProtocolPolicy: http-only
+              OriginSSLProtocols:
+                - TLSv1.2
+        DefaultCacheBehavior:
+          TargetOriginId: frontend-s3
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SpaRewriteFunction.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /auth/*
+            TargetOriginId: backend-nlb
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref ApiCachePolicy
+          - PathPattern: /pensioner/*
+            TargetOriginId: backend-nlb
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref ApiCachePolicy
+          - PathPattern: /process/*
+            TargetOriginId: backend-nlb
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref ApiCachePolicy
+          - PathPattern: /disbursement/*
+            TargetOriginId: backend-nlb
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachedMethods: [GET, HEAD, OPTIONS]
+            Compress: true
+            CachePolicyId: !Ref ApiCachePolicy
+        PriceClass: PriceClass_100
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: none
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+    DependsOn:
+      - HttpListener
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+
+  GatewayServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Condition: CreateAppServices
+    Properties:
+      Name: api-gateway
+      NamespaceId: !GetAtt PrivateNamespace.Id
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+        RoutingPolicy: MULTIVALUE
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  AuthorizationServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Condition: CreateAppServices
+    Properties:
+      Name: authorization
+      NamespaceId: !GetAtt PrivateNamespace.Id
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+        RoutingPolicy: MULTIVALUE
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  PensionerDetailServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Condition: CreateAppServices
+    Properties:
+      Name: pensioner-detail
+      NamespaceId: !GetAtt PrivateNamespace.Id
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+        RoutingPolicy: MULTIVALUE
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  ProcessPensionServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Condition: CreateAppServices
+    Properties:
+      Name: process-pension
+      NamespaceId: !GetAtt PrivateNamespace.Id
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+        RoutingPolicy: MULTIVALUE
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  PensionDisbursementServiceDiscovery:
+    Type: AWS::ServiceDiscovery::Service
+    Condition: CreateAppServices
+    Properties:
+      Name: pension-disbursement
+      NamespaceId: !GetAtt PrivateNamespace.Id
+      DnsConfig:
+        DnsRecords:
+          - Type: A
+            TTL: 10
+        RoutingPolicy: MULTIVALUE
+      HealthCheckCustomConfig:
+        FailureThreshold: 1
+
+  GatewayLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateAppServices
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}/api-gateway"
+      RetentionInDays: 14
+
+  AuthorizationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateAppServices
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}/authorization"
+      RetentionInDays: 14
+
+  PensionerDetailLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateAppServices
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}/pensioner-detail"
+      RetentionInDays: 14
+
+  ProcessPensionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateAppServices
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}/process-pension"
+      RetentionInDays: 14
+
+  PensionDisbursementLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: CreateAppServices
+    Properties:
+      LogGroupName: !Sub "/ecs/${AWS::StackName}/pension-disbursement"
+      RetentionInDays: 14
+
+  ApiGatewayTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: CreateAppServices
+    Properties:
+      Family: !Sub "${AWS::StackName}-api-gateway"
+      Cpu: "512"
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: api-gateway
+          Image: !Sub "${ApiGatewayRepository.RepositoryUri}:${ImageTag}"
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8155
+              Protocol: tcp
+            - ContainerPort: 8156
+              Protocol: tcp
+          Environment:
+            - Name: SERVER_PORT
+              Value: "8155"
+            - Name: MANAGEMENT_SERVER_PORT
+              Value: "8156"
+            - Name: EUREKA_DEFAULT_ZONE
+              Value: !Sub "http://api-gateway.${EnvironmentName}.local:8155/eureka/"
+          HealthCheck:
+            Command:
+              - CMD-SHELL
+              - curl --fail --silent http://localhost:8156/actuator/health || exit 1
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 60
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref GatewayLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  AuthorizationTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: CreateAppServices
+    Properties:
+      Family: !Sub "${AWS::StackName}-authorization"
+      Cpu: "512"
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: authorization
+          Image: !Sub "${AuthorizationRepository.RepositoryUri}:${ImageTag}"
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8000
+              Protocol: tcp
+          Environment:
+            - Name: EUREKA_DEFAULT_ZONE
+              Value: !Sub "http://api-gateway.${EnvironmentName}.local:8155/eureka/"
+          Secrets:
+            - Name: JWT_SECRET
+              ValueFrom: !Ref JwtSigningSecret
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref AuthorizationLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  PensionerDetailTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: CreateAppServices
+    Properties:
+      Family: !Sub "${AWS::StackName}-pensioner-detail"
+      Cpu: "512"
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: pensioner-detail
+          Image: !Sub "${PensionerDetailRepository.RepositoryUri}:${ImageTag}"
+          Essential: true
+          PortMappings:
+            - ContainerPort: 6001
+              Protocol: tcp
+          Environment:
+            - Name: EUREKA_DEFAULT_ZONE
+              Value: !Sub "http://api-gateway.${EnvironmentName}.local:8155/eureka/"
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref PensionerDetailLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  ProcessPensionTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: CreateAppServices
+    Properties:
+      Family: !Sub "${AWS::StackName}-process-pension"
+      Cpu: "512"
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: process-pension
+          Image: !Sub "${ProcessPensionRepository.RepositoryUri}:${ImageTag}"
+          Essential: true
+          PortMappings:
+            - ContainerPort: 5000
+              Protocol: tcp
+          Environment:
+            - Name: EUREKA_DEFAULT_ZONE
+              Value: !Sub "http://api-gateway.${EnvironmentName}.local:8155/eureka/"
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref ProcessPensionLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  PensionDisbursementTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Condition: CreateAppServices
+    Properties:
+      Family: !Sub "${AWS::StackName}-pension-disbursement"
+      Cpu: "512"
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      ExecutionRoleArn: !GetAtt EcsTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: pension-disbursement
+          Image: !Sub "${PensionDisbursementRepository.RepositoryUri}:${ImageTag}"
+          Essential: true
+          PortMappings:
+            - ContainerPort: 7000
+              Protocol: tcp
+          Environment:
+            - Name: EUREKA_DEFAULT_ZONE
+              Value: !Sub "http://api-gateway.${EnvironmentName}.local:8155/eureka/"
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref PensionDisbursementLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  ApiGatewayService:
+    Type: AWS::ECS::Service
+    Condition: CreateAppServices
+    DependsOn:
+      - HttpListener
+      - EcsSelfIngress
+    Properties:
+      ServiceName: !Sub "${AWS::StackName}-api-gateway"
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref ApiGatewayTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      HealthCheckGracePeriodSeconds: 120
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref EcsSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnetA
+            - !Ref PrivateSubnetB
+      LoadBalancers:
+        - ContainerName: api-gateway
+          ContainerPort: 8155
+          TargetGroupArn: !Ref GatewayTargetGroup
+      ServiceRegistries:
+        - RegistryArn: !GetAtt GatewayServiceDiscovery.Arn
+          ContainerName: api-gateway
+          ContainerPort: 8155
+
+  AuthorizationService:
+    Type: AWS::ECS::Service
+    Condition: CreateAppServices
+    DependsOn: EcsSelfIngress
+    Properties:
+      ServiceName: !Sub "${AWS::StackName}-authorization"
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref AuthorizationTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref EcsSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnetA
+            - !Ref PrivateSubnetB
+      ServiceRegistries:
+        - RegistryArn: !GetAtt AuthorizationServiceDiscovery.Arn
+          ContainerName: authorization
+          ContainerPort: 8000
+
+  PensionerDetailService:
+    Type: AWS::ECS::Service
+    Condition: CreateAppServices
+    DependsOn: EcsSelfIngress
+    Properties:
+      ServiceName: !Sub "${AWS::StackName}-pensioner-detail"
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref PensionerDetailTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref EcsSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnetA
+            - !Ref PrivateSubnetB
+      ServiceRegistries:
+        - RegistryArn: !GetAtt PensionerDetailServiceDiscovery.Arn
+          ContainerName: pensioner-detail
+          ContainerPort: 6001
+
+  ProcessPensionService:
+    Type: AWS::ECS::Service
+    Condition: CreateAppServices
+    DependsOn: EcsSelfIngress
+    Properties:
+      ServiceName: !Sub "${AWS::StackName}-process-pension"
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref ProcessPensionTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref EcsSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnetA
+            - !Ref PrivateSubnetB
+      ServiceRegistries:
+        - RegistryArn: !GetAtt ProcessPensionServiceDiscovery.Arn
+          ContainerName: process-pension
+          ContainerPort: 5000
+
+  PensionDisbursementService:
+    Type: AWS::ECS::Service
+    Condition: CreateAppServices
+    DependsOn: EcsSelfIngress
+    Properties:
+      ServiceName: !Sub "${AWS::StackName}-pension-disbursement"
+      Cluster: !Ref EcsCluster
+      TaskDefinition: !Ref PensionDisbursementTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref EcsSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnetA
+            - !Ref PrivateSubnetB
+      ServiceRegistries:
+        - RegistryArn: !GetAtt PensionDisbursementServiceDiscovery.Arn
+          ContainerName: pension-disbursement
+          ContainerPort: 7000
+
+Outputs:
+  CloudFrontUrl:
+    Description: Public Angular application and same-origin API URL.
+    Value: !Sub "https://${CloudFrontDistribution.DomainName}"
+  CloudFrontDistributionId:
+    Value: !Ref CloudFrontDistribution
+  FrontendBucketName:
+    Value: !Ref FrontendBucket
+  NetworkLoadBalancerDnsName:
+    Value: !GetAtt NetworkLoadBalancer.DNSName
+  EcsClusterName:
+    Value: !Ref EcsCluster
+  ApiGatewayRepositoryUri:
+    Value: !GetAtt ApiGatewayRepository.RepositoryUri
+  AuthorizationRepositoryUri:
+    Value: !GetAtt AuthorizationRepository.RepositoryUri
+  PensionerDetailRepositoryUri:
+    Value: !GetAtt PensionerDetailRepository.RepositoryUri
+  ProcessPensionRepositoryUri:
+    Value: !GetAtt ProcessPensionRepository.RepositoryUri
+  PensionDisbursementRepositoryUri:
+    Value: !GetAtt PensionDisbursementRepository.RepositoryUri
+  JwtSigningSecretArn:
+    Value: !Ref JwtSigningSecret
