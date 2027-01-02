@@ -1,11 +1,9 @@
 package com.authorization.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,11 +21,8 @@ import com.authorization.model.JwtRequest;
 import com.authorization.model.JwtResponse;
 import com.authorization.service.JwtUserDetailsService;
 
-import io.jsonwebtoken.ExpiredJwtException;
-import lombok.Value;
-import lombok.extern.slf4j.Slf4j;
+import io.jsonwebtoken.JwtException;
 
-@Slf4j
 @RestController
 @RequestMapping(value = "/api")
 
@@ -55,9 +50,7 @@ public class JwtAuthenticationController {
 		Authentication auth=authenticate(authenticationRequest.getUserName(), authenticationRequest.getPassword());
 		
 	
-		log.info(auth.getName());
 		final UserDetails userDetails = userDetailsService.loadUserByUsername(authenticationRequest.getUserName());
-		log.info(userDetails.getUsername());
 
 		final String token = jwtTokenUtil.generateToken(userDetails);
 		return ResponseEntity.ok(new JwtResponse(token));
@@ -68,8 +61,6 @@ public class JwtAuthenticationController {
 		try {
 		
 			Authentication auth=authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userName, password));
-			log.info("Authentication Successful Cool...");
-			log.info(auth.getCredentials()+"======Credentials=======");
 			return auth;
 			
 		} catch (DisabledException e) {
@@ -85,15 +76,13 @@ public class JwtAuthenticationController {
 	@PostMapping(value = "/authorize")
 	public boolean authorizeTheRequest(
 			@RequestHeader(value = "Authorization", required = true) String requestTokenHeader) {
-		log.info(requestTokenHeader);
 		String jwtToken = null;
 		String userName = null;
 		if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
 			jwtToken = requestTokenHeader.substring(7);
-			log.info("JWT token -->"+jwtToken);
 			try {
 				userName = jwtTokenUtil.getUsernameFromToken(jwtToken);
-			} catch (IllegalArgumentException | ExpiredJwtException e) {
+			} catch (IllegalArgumentException | JwtException e) {
 				return false;
 			}
 		}

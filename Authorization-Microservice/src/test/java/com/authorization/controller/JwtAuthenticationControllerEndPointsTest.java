@@ -1,6 +1,7 @@
 package com.authorization.controller;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -26,6 +27,7 @@ import com.authorization.model.JwtRequest;
 import com.authorization.model.User;
 import com.authorization.service.JwtUserDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.MalformedJwtException;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -119,6 +121,17 @@ class JwtAuthenticationControllerEndPointsTest {
 				.contentType(MediaType.APPLICATION_JSON)).andExpect(status().isOk());
 
 	}
+
+	@Test
+	void malformedTokenIsRejectedByAuthorizeEndpoint() throws Exception {
+		when(jwtTokenUtil.getUsernameFromToken("malformed"))
+				.thenThrow(new MalformedJwtException("invalid token"));
+
+		mockMvc.perform(post("/api/authorize").header("Authorization", "Bearer malformed"))
+				.andExpect(status().isOk())
+				.andExpect(content().string("false"));
+	}
+
 	@Test
     void heatlthCheck() throws Exception {
         this.mockMvc.perform(get("/api/health-check")).andExpect(status().isOk());

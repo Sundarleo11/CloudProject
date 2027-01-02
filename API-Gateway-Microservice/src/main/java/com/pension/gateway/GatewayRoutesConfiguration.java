@@ -14,10 +14,17 @@ import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequ
 @Configuration(proxyBeanMethods = false)
 class GatewayRoutesConfiguration {
 
+    private final GatewayAuthorizationFilter authorizationFilter;
+
+    GatewayRoutesConfiguration(GatewayAuthorizationFilter authorizationFilter) {
+        this.authorizationFilter = authorizationFilter;
+    }
+
     @Bean
     RouterFunction<ServerResponse> gatewayRoutes() {
         return route("authorization")
                 .route(path("/auth/**"), http())
+                .filter(authorizationFilter)
                 .filter(circuitBreaker(config -> config
                         .setId("authorizationCircuitBreaker")
                         .setFallbackUri("forward:/fallback/authorization")))
@@ -25,6 +32,7 @@ class GatewayRoutesConfiguration {
                 .build()
                 .and(route("pension-disbursement")
                         .route(path("/disbursement/**"), http())
+                        .filter(authorizationFilter)
                         .filter(circuitBreaker(config -> config
                                 .setId("disbursementCircuitBreaker")
                                 .setFallbackUri("forward:/fallback/disbursement")))
@@ -32,6 +40,7 @@ class GatewayRoutesConfiguration {
                         .build())
                 .and(route("pensioner-details")
                         .route(path("/pensioner/**"), http())
+                                .filter(authorizationFilter)
                         .filter(circuitBreaker(config -> config
                                 .setId("pensionerCircuitBreaker")
                                 .setFallbackUri("forward:/fallback/pensioner")))
@@ -39,6 +48,7 @@ class GatewayRoutesConfiguration {
                         .build())
                 .and(route("process-pension")
                         .route(path("/process/**"), http())
+                                .filter(authorizationFilter)
                         .filter(circuitBreaker(config -> config
                                 .setId("processPensionCircuitBreaker")
                                 .setFallbackUri("forward:/fallback/process")))
