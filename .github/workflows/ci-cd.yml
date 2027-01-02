@@ -100,14 +100,40 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
           role-session-name: GitHubActionsDevDeploy
 
-      - name: Create base infrastructure on first deployment
+      - name: Create or repair base infrastructure
         shell: bash
         run: |
           set -euo pipefail
           error_file="$(mktemp)"
+          deploy_base_stack=false
           if aws cloudformation describe-stacks --stack-name "$STACK_NAME" >/dev/null 2>"$error_file"; then
             echo "CloudFormation stack already exists."
+            for output_key in \
+              ApiGatewayRepositoryUri \
+              AuthorizationRepositoryUri \
+              PensionerDetailRepositoryUri \
+              ProcessPensionRepositoryUri \
+              PensionDisbursementRepositoryUri
+            do
+              output_value="$(aws cloudformation describe-stacks \
+                --stack-name "$STACK_NAME" \
+                --query "Stacks[0].Outputs[?OutputKey=='$output_key'].OutputValue | [0]" \
+                --output text)"
+              if [[ -z "$output_value" || "$output_value" == "None" ]]; then
+                echo "Stack is missing required output '$output_key'; refreshing base infrastructure."
+                deploy_base_stack=true
+                break
+              fi
+            done
           elif grep -Fq "does not exist" "$error_file"; then
+            deploy_base_stack=true
+          else
+            cat "$error_file"
+            rm -f "$error_file"
+            exit 1
+          fi
+          rm -f "$error_file"
+          if [[ "$deploy_base_stack" == true ]]; then
             aws cloudformation deploy \
               --template-file infra/cloudformation/dev-stack.yaml \
               --stack-name "$STACK_NAME" \
@@ -117,12 +143,7 @@ jobs:
                 EnvironmentName=dev \
                 CloudFrontOriginPrefixListId="$CLOUDFRONT_ORIGIN_PREFIX_LIST_ID" \
                 DeployServices=false
-          else
-            cat "$error_file"
-            rm -f "$error_file"
-            exit 1
           fi
-          rm -f "$error_file"
 
       - name: Log in to ECR
         run: |
