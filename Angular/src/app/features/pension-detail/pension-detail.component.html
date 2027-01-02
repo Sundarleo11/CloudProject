@@ -31,7 +31,11 @@
       </div>
       <div>
         <label class="mb-2 block text-sm font-medium text-gray-700" for="pensionType">Pension type</label>
-        <input pInputText id="pensionType" class="w-full" type="text" formControlName="pensionType">
+        <select id="pensionType" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500" formControlName="pensionType">
+          <option value="" disabled>Select pension type</option>
+          <option value="self">Self</option>
+          <option value="family">Family</option>
+        </select>
         <small class="mt-1 block text-sm text-red-600" *ngIf="form.controls.pensionType.touched && form.controls.pensionType.invalid">Pension type is required.</small>
       </div>
     </div>
