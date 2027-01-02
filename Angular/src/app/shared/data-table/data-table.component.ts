@@ -37,6 +37,7 @@ export class DataTableComponent {
       return '—';
     }
     const text = String(value);
-    return column.maskAadhaar ? '********' + text.slice(-4) : text;
+   // return column.maskAadhaar ? '********' + text.slice(-4) : text;
+    return text;
   }
 }
