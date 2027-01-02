@@ -18,7 +18,7 @@ class AuthorizationServiceClient {
 
     boolean isAuthorized(String bearerToken) {
         Boolean authorized = restClient.post()
-                .uri("http://AUTHORIZATION-SERVICE/api/authorize")
+                .uri("http://AUTHORIZATION-SERVICE/auth/api/authorize")
                 .header(HttpHeaders.AUTHORIZATION, bearerToken)
                 .retrieve()
                 .body(Boolean.class);
