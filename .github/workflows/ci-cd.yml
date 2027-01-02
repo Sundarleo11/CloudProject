@@ -134,28 +134,55 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          get_output() {
-            aws cloudformation describe-stacks \
-              --stack-name "$STACK_NAME" \
-              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue | [0]" \
-              --output text
-          }
-          docker build -f API-Gateway-Microservice/Dockerfile \
-            -t "$(get_output ApiGatewayRepositoryUri):$IMAGE_TAG" .
-          docker build -f Authorization-Microservice/Dockerfile \
-            -t "$(get_output AuthorizationRepositoryUri):$IMAGE_TAG" .
-          docker build -f PensionerDetail-Microservice/Dockerfile \
-            -t "$(get_output PensionerDetailRepositoryUri):$IMAGE_TAG" .
-          docker build -f ProcessPension-Microservice/Dockerfile \
-            -t "$(get_output ProcessPensionRepositoryUri):$IMAGE_TAG" .
-          docker build -f PensionDisbursement-Microservice/Dockerfile \
-            -t "$(get_output PensionDisbursementRepositoryUri):$IMAGE_TAG" .
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          if [[ -z "$account_id" || "$account_id" == "None" ]]; then
+            echo "Could not determine the AWS account for ECR image tags." >&2
+            exit 1
+          fi
+          ecr_registry="$account_id.dkr.ecr.$AWS_REGION.amazonaws.com"
 
-          docker push "$(get_output ApiGatewayRepositoryUri):$IMAGE_TAG"
-          docker push "$(get_output AuthorizationRepositoryUri):$IMAGE_TAG"
-          docker push "$(get_output PensionerDetailRepositoryUri):$IMAGE_TAG"
-          docker push "$(get_output ProcessPensionRepositoryUri):$IMAGE_TAG"
-          docker push "$(get_output PensionDisbursementRepositoryUri):$IMAGE_TAG"
+          get_repository_uri() {
+            local output_key="$1"
+            local repository_name="$2"
+            local uri
+
+            uri="$(aws cloudformation describe-stacks \
+              --stack-name "$STACK_NAME" \
+              --query "Stacks[0].Outputs[?OutputKey=='$output_key'].OutputValue | [0]" \
+              --output text)"
+            if [[ -z "$uri" || "$uri" == "None" ]]; then
+              echo "Stack output '$output_key' is missing; deriving URI for ECR repository '$repository_name'." >&2
+              uri="$ecr_registry/$repository_name"
+            fi
+            if [[ -z "$uri" || "$uri" == "None" ]]; then
+              echo "Could not resolve URI for ECR repository '$repository_name'." >&2
+              return 1
+            fi
+            printf '%s\n' "$uri"
+          }
+
+          api_gateway_uri="$(get_repository_uri ApiGatewayRepositoryUri "$STACK_NAME/api-gateway")"
+          authorization_uri="$(get_repository_uri AuthorizationRepositoryUri "$STACK_NAME/authorization")"
+          pensioner_detail_uri="$(get_repository_uri PensionerDetailRepositoryUri "$STACK_NAME/pensioner-detail")"
+          process_pension_uri="$(get_repository_uri ProcessPensionRepositoryUri "$STACK_NAME/process-pension")"
+          pension_disbursement_uri="$(get_repository_uri PensionDisbursementRepositoryUri "$STACK_NAME/pension-disbursement")"
+
+          docker build -f API-Gateway-Microservice/Dockerfile \
+            -t "$api_gateway_uri:$IMAGE_TAG" .
+          docker build -f Authorization-Microservice/Dockerfile \
+            -t "$authorization_uri:$IMAGE_TAG" .
+          docker build -f PensionerDetail-Microservice/Dockerfile \
+            -t "$pensioner_detail_uri:$IMAGE_TAG" .
+          docker build -f ProcessPension-Microservice/Dockerfile \
+            -t "$process_pension_uri:$IMAGE_TAG" .
+          docker build -f PensionDisbursement-Microservice/Dockerfile \
+            -t "$pension_disbursement_uri:$IMAGE_TAG" .
+
+          docker push "$api_gateway_uri:$IMAGE_TAG"
+          docker push "$authorization_uri:$IMAGE_TAG"
+          docker push "$pensioner_detail_uri:$IMAGE_TAG"
+          docker push "$process_pension_uri:$IMAGE_TAG"
+          docker push "$pension_disbursement_uri:$IMAGE_TAG"
 
       - name: Deploy ECS services
         run: |
